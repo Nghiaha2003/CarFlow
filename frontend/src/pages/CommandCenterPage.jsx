@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import {
   ClipboardCheck,
   FileSpreadsheet,
@@ -7,7 +7,6 @@ import {
   Gauge,
   AlertCircle,
   RefreshCw,
-  Shield,
 } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
 import { useLanguage } from '../context/LanguageContext';
@@ -37,10 +36,11 @@ const COPY = {
     complianceTitle: 'Hàng đợi Tuân thủ KYC',
     reviewLink: 'Duyệt →',
     pipelineTitle: 'Tiến trình Token hóa',
+    ownerPipelineTitle: 'Tiến trình Token hóa (Xe của tôi)',
     mintLink: 'Đúc →',
+    myVehiclesLink: 'Hồ sơ xe →',
     activityTitle: 'Hoạt động Gần đây',
     allLink: 'Tất cả →',
-    piiNotice: 'Đang ẩn danh dữ liệu cá nhân (Đăng nhập ADMIN để xem định danh đầy đủ)',
     errorTitle: 'Không thể tải dữ liệu Trung tâm Điều hành',
     retryBtn: 'Thử tải lại',
     emptyFeed: 'Chưa có dữ liệu phát sinh.',
@@ -92,10 +92,11 @@ const COPY = {
     complianceTitle: 'Compliance Queue',
     reviewLink: 'Review →',
     pipelineTitle: 'Tokenization Pipeline',
+    ownerPipelineTitle: 'My Vehicle Tokenization',
     mintLink: 'Mint →',
+    myVehiclesLink: 'My Vehicles →',
     activityTitle: 'Recent Activity',
     allLink: 'All →',
-    piiNotice: 'Personal identities masked (Sign in as ADMIN for full KYC details)',
     errorTitle: 'Failed to load Command Center analytics',
     retryBtn: 'Retry',
     emptyFeed: 'No records yet.',
@@ -166,10 +167,15 @@ export default function CommandCenterPage() {
   }, [c.errorTitle]);
 
   useEffect(() => {
+    if (user?.role === 'OPERATOR') return undefined;
     const controller = new AbortController();
     loadCommandCenter(controller.signal);
     return () => controller.abort();
-  }, [loadCommandCenter, user?.id]);
+  }, [loadCommandCenter, user?.id, user?.role]);
+
+  if (user?.role === 'OPERATOR') {
+    return <Navigate to="/operations" replace />;
+  }
 
   if ((loading && !data) || (!data && !error)) {
     return <div className="h-[520px] rounded-3xl bg-white border border-slate-200 animate-pulse" />;
@@ -240,23 +246,25 @@ export default function CommandCenterPage() {
       ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${height - padY} L ${points[0].x.toFixed(1)} ${height - padY} Z`
       : '';
 
+  const viewerRole = data.viewerRole || user?.role || 'GUEST';
+  const isAdmin = viewerRole === 'ADMIN';
+  const isOwner = viewerRole === 'OWNER';
+  const showCompliance = data.visibility ? data.visibility.showComplianceQueue : isAdmin;
+  const showPipeline = data.visibility
+    ? data.visibility.showTokenizationPipeline
+    : isAdmin || isOwner;
+  const showActivity = data.visibility ? data.visibility.showRecentActivity : true;
+
+  const visibleCount = [showCompliance, showPipeline, showActivity].filter(Boolean).length;
+  const bottomGridCols =
+    visibleCount >= 3
+      ? 'grid-cols-1 md:grid-cols-3'
+      : visibleCount === 2
+        ? 'grid-cols-1 md:grid-cols-2'
+        : 'grid-cols-1';
+
   return (
     <div className="space-y-6">
-      {data.piiMasked && (
-        <div className="px-4 py-2.5 rounded-2xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center justify-between gap-3 flex-wrap">
-          <span className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-teal-700 shrink-0" aria-hidden="true" />
-            <span>{c.piiNotice}</span>
-          </span>
-          <Link
-            to="/login"
-            className="inline-flex items-center min-h-[36px] px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-900 font-bold hover:bg-slate-50"
-          >
-            {lang === 'vi' ? 'Đăng nhập ADMIN →' : 'Admin Sign In →'}
-          </Link>
-        </div>
-      )}
-
       {/* Top Row matching Figure 5.20 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Revenue and Yield Trend Card */}
@@ -491,130 +499,145 @@ export default function CommandCenterPage() {
         </div>
       </div>
 
-      {/* Bottom 3 Operational Feeds matching Figure 5.20 */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Compliance Queue */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-              <ClipboardCheck className="w-4 h-4 text-teal-700 shrink-0" aria-hidden="true" />
-              <span>{c.complianceTitle}</span>
-            </h2>
-            <Link
-              to="/admin"
-              className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-800 transition"
-            >
-              {c.reviewLink}
-            </Link>
-          </div>
-          {(data.complianceQueue || []).length === 0 ? (
-            <p className="text-xs text-slate-600 py-4 text-center">{c.emptyFeed}</p>
-          ) : (
-            (data.complianceQueue || []).map((u) => (
-              <div
-                key={u.id}
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-xs"
-              >
-                <div className="min-w-0">
-                  <div className="font-bold text-slate-900 truncate">{u.fullName}</div>
-                  <div className="text-[10px] font-semibold text-slate-600 uppercase">
-                    {c.roles[u.role] || u.role}
-                  </div>
-                </div>
-                <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-                    u.kycStatus === 'VERIFIED'
-                      ? 'bg-emerald-100 text-emerald-900'
-                      : 'bg-amber-100 text-amber-900'
-                  }`}
+      {/* Bottom Operational Feeds scoped by RBAC role */}
+      {visibleCount > 0 && (
+        <div className={`grid ${bottomGridCols} gap-6`}>
+          {/* 1. Compliance Queue — ADMIN only */}
+          {showCompliance && (
+            <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                  <ClipboardCheck className="w-4 h-4 text-teal-700 shrink-0" aria-hidden="true" />
+                  <span>{c.complianceTitle}</span>
+                </h2>
+                <Link
+                  to="/admin"
+                  className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-800 transition"
                 >
-                  {c.kycStatuses[u.kycStatus] || u.kycStatus}
-                </span>
+                  {c.reviewLink}
+                </Link>
               </div>
-            ))
-          )}
-        </div>
-
-        {/* Tokenization Pipeline */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-              <FileSpreadsheet className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
-              <span>{c.pipelineTitle}</span>
-            </h2>
-            <Link
-              to="/admin"
-              className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-800 transition"
-            >
-              {c.mintLink}
-            </Link>
-          </div>
-          {(data.tokenizationPipeline || []).length === 0 ? (
-            <p className="text-xs text-slate-600 py-4 text-center">{c.emptyFeed}</p>
-          ) : (
-            (data.tokenizationPipeline || []).map((a) => (
-              <div
-                key={a.id}
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-xs"
-              >
-                <div className="min-w-0 pr-2">
-                  <div className="font-bold text-slate-900 truncate" title={a.vehicleName}>
-                    {a.vehicleName}
+              {(data.complianceQueue || []).length === 0 ? (
+                <p className="text-xs text-slate-600 py-4 text-center">{c.emptyFeed}</p>
+              ) : (
+                (data.complianceQueue || []).map((u) => (
+                  <div
+                    key={u.id}
+                    className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-bold text-slate-900 truncate">{u.fullName}</div>
+                      <div className="text-[10px] font-semibold text-slate-600 uppercase">
+                        {c.roles[u.role] || u.role}
+                      </div>
+                    </div>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                        u.kycStatus === 'VERIFIED'
+                          ? 'bg-emerald-100 text-emerald-900'
+                          : 'bg-amber-100 text-amber-900'
+                      }`}
+                    >
+                      {c.kycStatuses[u.kycStatus] || u.kycStatus}
+                    </span>
                   </div>
-                  <div className="text-[10px] font-semibold text-slate-600">{a.assetCode}</div>
-                </div>
-                <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-                    a.status === 'TOKENIZED'
-                      ? 'bg-teal-100 text-teal-900'
-                      : 'bg-amber-100 text-amber-900'
-                  }`}
+                ))
+              )}
+            </div>
+          )}
+
+          {/* 2. Tokenization Pipeline — ADMIN (all + Mint -> /admin) & OWNER (own vehicles + My Vehicles -> /my-vehicles) */}
+          {showPipeline && (
+            <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                  <FileSpreadsheet className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
+                  <span>{isOwner ? c.ownerPipelineTitle : c.pipelineTitle}</span>
+                </h2>
+                <Link
+                  to={isAdmin ? '/admin' : '/my-vehicles'}
+                  className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-800 transition"
                 >
-                  {c.assetStatuses[a.status] || a.status}
-                </span>
+                  {isAdmin ? c.mintLink : c.myVehiclesLink}
+                </Link>
               </div>
-            ))
+              {(data.tokenizationPipeline || []).length === 0 ? (
+                <p className="text-xs text-slate-600 py-4 text-center">{c.emptyFeed}</p>
+              ) : (
+                (data.tokenizationPipeline || []).map((a) => (
+                  <div
+                    key={a.id}
+                    className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0 pr-2">
+                      <div className="font-bold text-slate-900 truncate" title={a.vehicleName}>
+                        {a.vehicleName}
+                      </div>
+                      <div className="text-[10px] font-semibold text-slate-600">{a.assetCode}</div>
+                    </div>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                        a.status === 'TOKENIZED'
+                          ? 'bg-teal-100 text-teal-900'
+                          : 'bg-amber-100 text-amber-900'
+                      }`}
+                    >
+                      {c.assetStatuses[a.status] || a.status}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
           )}
-        </div>
 
-        {/* Recent Activity */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-              <DollarSign className="w-4 h-4 text-brand-blue shrink-0" aria-hidden="true" />
-              <span>{c.activityTitle}</span>
-            </h2>
-            <Link
-              to="/transfers"
-              className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-800 transition"
-            >
-              {c.allLink}
-            </Link>
-          </div>
-          {(data.recentActivity || []).length === 0 ? (
-            <p className="text-xs text-slate-600 py-4 text-center">{c.emptyFeed}</p>
-          ) : (
-            (data.recentActivity || []).slice(0, 5).map((act) => (
-              <div
-                key={act.id}
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-xs"
-              >
-                <div className="min-w-0 pr-2">
-                  <div className="font-bold text-slate-900 truncate" title={act.vehicleName}>
-                    {act.vehicleName}
-                  </div>
-                  <div className="text-[10px] font-semibold text-slate-600 uppercase truncate">
-                    {c.txTypes[act.type] || act.type} · {act.actor}
-                  </div>
-                </div>
-                <strong className="text-teal-800 font-extrabold tabular-nums shrink-0">
-                  ${act.valueUsd.toLocaleString()}
-                </strong>
+          {/* 3. Recent Activity — On-chain ledger visible to ADMIN (full names) and OWNER / INVESTOR / Guest (short wallet / masked tag + txHash) */}
+          {showActivity && (
+            <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                  <DollarSign className="w-4 h-4 text-brand-blue shrink-0" aria-hidden="true" />
+                  <span>{c.activityTitle}</span>
+                </h2>
+                <Link
+                  to="/transfers"
+                  className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-800 transition"
+                >
+                  {c.allLink}
+                </Link>
               </div>
-            ))
+              {(data.recentActivity || []).length === 0 ? (
+                <p className="text-xs text-slate-600 py-4 text-center">{c.emptyFeed}</p>
+              ) : (
+                (data.recentActivity || []).slice(0, 5).map((act) => (
+                  <div
+                    key={act.id}
+                    className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0 pr-2">
+                      <div className="font-bold text-slate-900 truncate" title={act.vehicleName}>
+                        {act.vehicleName}
+                      </div>
+                      <div className="text-[10px] font-semibold text-slate-600 truncate">
+                        <span className="uppercase">{c.txTypes[act.type] || act.type}</span>
+                        {' · '}
+                        <span className="tabular-nums">{act.actor}</span>
+                        {act.txHash && (
+                          <span className="hidden sm:inline text-slate-600 tabular-nums">
+                            {` · Tx ${act.txHash.slice(0, 6)}...${act.txHash.slice(-4)}`}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <strong className="text-teal-800 font-extrabold tabular-nums shrink-0">
+                      ${act.valueUsd.toLocaleString()}
+                    </strong>
+                  </div>
+                ))
+              )}
+            </div>
           )}
         </div>
-      </div>
+      )}
     </div>
   );
 }

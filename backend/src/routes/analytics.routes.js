@@ -11,35 +11,51 @@ import {
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'carflow_rwa_super_secret_jwt_key_change_in_prod_2026';
 
-function getOptionalCallerRole(req) {
+async function getOptionalCaller(req) {
   const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return { id: null, role: null };
+  }
   try {
     const payload = jwt.verify(authHeader.slice(7), JWT_SECRET);
-    return payload?.role || null;
+    const userId = payload?.sub || payload?.userId || null;
+    if (!userId) return { id: null, role: null };
+    const dbUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, status: true, role: { select: { roleName: true } } },
+    });
+    if (!dbUser || dbUser.status !== 'active') {
+      return { id: null, role: null };
+    }
+    return { id: dbUser.id, role: dbUser.role.roleName };
   } catch {
-    return null;
+    return { id: null, role: null };
   }
 }
 
-function maskDisplayName(name, idSuffix = '') {
-  if (!name) return 'Investor';
-  const parts = name.trim().split(/\s+/);
-  const first = parts[0] ? `${parts[0][0]}***` : 'U***';
-  const tag = idSuffix ? ` #${idSuffix.slice(0, 4)}` : '';
-  return `${first}${tag}`;
+function formatPublicActor(toUser) {
+  if (toUser?.walletAddress && toUser.walletAddress.length >= 10) {
+    return `${toUser.walletAddress.slice(0, 6)}...${toUser.walletAddress.slice(-4)}`;
+  }
+  if (!toUser?.fullName) return '0x0000...0000';
+  const first = toUser.fullName.trim()[0] || 'U';
+  const tag = toUser.id ? ` #${toUser.id.slice(0, 4)}` : '';
+  return `${first}***${tag}`;
 }
 
 // GET /api/v1/analytics/command-center (Matches Figure 5.20)
 router.get('/analytics/command-center', async (req, res) => {
   try {
-    const callerRole = getOptionalCallerRole(req);
+    const caller = await getOptionalCaller(req);
+    const callerRole = caller.role; // 'ADMIN' | 'OWNER' | 'INVESTOR' | 'OPERATOR' | null
     const isAdmin = callerRole === 'ADMIN';
+    const isOwner = callerRole === 'OWNER';
 
     const [assets, kycGroups, rawQueueUsers, transactions, operations] = await Promise.all([
       prisma.asset.findMany({
         select: {
           id: true,
+          ownerId: true,
           assetCode: true,
           vehicleName: true,
           vehicleSegment: true,
@@ -55,17 +71,19 @@ router.get('/analytics/command-center', async (req, res) => {
         by: ['kycStatus'],
         _count: { _all: true },
       }),
-      prisma.user.findMany({
-        select: {
-          id: true,
-          fullName: true,
-          kycStatus: true,
-          createdAt: true,
-          role: { select: { roleName: true } },
-        },
-        orderBy: { createdAt: 'desc' },
-        take: 20,
-      }),
+      isAdmin
+        ? prisma.user.findMany({
+            select: {
+              id: true,
+              fullName: true,
+              kycStatus: true,
+              createdAt: true,
+              role: { select: { roleName: true } },
+            },
+            orderBy: { createdAt: 'desc' },
+            take: 20,
+          })
+        : Promise.resolve([]),
       prisma.tokenTransaction.findMany({
         select: {
           id: true,
@@ -75,7 +93,7 @@ router.get('/analytics/command-center', async (req, res) => {
           assetToken: {
             select: { asset: { select: { vehicleName: true, assetCode: true } } },
           },
-          toUser: { select: { id: true, fullName: true } },
+          toUser: { select: { id: true, fullName: true, walletAddress: true } },
         },
         orderBy: { createdAt: 'desc' },
         take: 6,
@@ -131,21 +149,33 @@ router.get('/analytics/command-center', async (req, res) => {
       return { segment: seg, valueUsd: segVal, percentage: pct };
     });
 
-    // Prioritize PENDING / UNVERIFIED users first in Compliance Queue
+    // 1. Compliance Queue: strictly ADMIN-only
     const kycRank = { PENDING: 0, UNVERIFIED: 1, VERIFIED: 2 };
-    const sortedUsers = [...rawQueueUsers]
-      .sort((a, b) => (kycRank[a.kycStatus] ?? 9) - (kycRank[b.kycStatus] ?? 9))
-      .slice(0, 5);
+    const sortedUsers = isAdmin
+      ? [...rawQueueUsers]
+          .sort((a, b) => (kycRank[a.kycStatus] ?? 9) - (kycRank[b.kycStatus] ?? 9))
+          .slice(0, 5)
+      : [];
 
-    // Prioritize PENDING_REVIEW / DRAFT vehicles first in Tokenization Pipeline
+    // 2. Tokenization Pipeline: ADMIN sees all vehicles; OWNER sees only their own vehicles; hidden for INVESTOR/guest
     const assetRank = { PENDING_REVIEW: 0, DRAFT: 1, REJECTED: 2, TOKENIZED: 3 };
-    const sortedPipeline = [...assets]
+    const pipelineCandidates = isAdmin
+      ? assets
+      : isOwner
+        ? assets.filter((a) => a.ownerId === caller.id)
+        : [];
+    const sortedPipeline = [...pipelineCandidates]
       .sort((a, b) => (assetRank[a.tokenizationStatus] ?? 9) - (assetRank[b.tokenizationStatus] ?? 9))
       .slice(0, 5);
 
     return res.json({
       success: true,
-      piiMasked: !isAdmin,
+      viewerRole: callerRole || 'GUEST',
+      visibility: {
+        showComplianceQueue: isAdmin,
+        showTokenizationPipeline: isAdmin || isOwner,
+        showRecentActivity: callerRole !== 'OPERATOR',
+      },
       kpis: {
         totalValuationUsd: totalValuation,
         avgApr,
@@ -160,7 +190,7 @@ router.get('/analytics/command-center', async (req, res) => {
       allocation,
       complianceQueue: sortedUsers.map((u) => ({
         id: u.id,
-        fullName: isAdmin ? u.fullName : maskDisplayName(u.fullName, u.id),
+        fullName: u.fullName,
         role: u.role.roleName,
         kycStatus: u.kycStatus,
       })),
@@ -171,16 +201,19 @@ router.get('/analytics/command-center', async (req, res) => {
         status: a.tokenizationStatus,
         valuation: a.estimatedValue,
       })),
-      recentActivity: transactions.map((tx) => ({
-        id: tx.id,
-        type: tx.transactionType,
-        vehicleName: tx.assetToken?.asset?.vehicleName || 'Fleet Asset',
-        actor: isAdmin
-          ? tx.toUser?.fullName || 'Investor'
-          : maskDisplayName(tx.toUser?.fullName, tx.toUser?.id),
-        valueUsd: tx.totalValue,
-        txHash: tx.blockchainTxHash,
-      })),
+      recentActivity:
+        callerRole === 'OPERATOR'
+          ? []
+          : transactions.map((tx) => ({
+              id: tx.id,
+              type: tx.transactionType,
+              vehicleName: tx.assetToken?.asset?.vehicleName || 'Fleet Asset',
+              actor: isAdmin
+                ? tx.toUser?.fullName || 'Investor'
+                : formatPublicActor(tx.toUser),
+              valueUsd: tx.totalValue,
+              txHash: tx.blockchainTxHash,
+            })),
     });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
