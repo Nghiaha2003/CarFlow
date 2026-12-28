@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import jwt from 'jsonwebtoken';
 import { ethers } from 'ethers';
 import { prisma } from '../config/prisma.js';
 import { authenticateJWT } from '../middleware/auth.middleware.js';
@@ -8,24 +9,79 @@ import {
 } from '../services/blockchain.service.js';
 
 const router = Router();
+const JWT_SECRET = process.env.JWT_SECRET || 'carflow_rwa_super_secret_jwt_key_change_in_prod_2026';
+
+function getOptionalCallerRole(req) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  try {
+    const payload = jwt.verify(authHeader.slice(7), JWT_SECRET);
+    return payload?.role || null;
+  } catch {
+    return null;
+  }
+}
+
+function maskDisplayName(name, idSuffix = '') {
+  if (!name) return 'Investor';
+  const parts = name.trim().split(/\s+/);
+  const first = parts[0] ? `${parts[0][0]}***` : 'U***';
+  const tag = idSuffix ? ` #${idSuffix.slice(0, 4)}` : '';
+  return `${first}${tag}`;
+}
 
 // GET /api/v1/analytics/command-center (Matches Figure 5.20)
-router.get('/analytics/command-center', async (_req, res) => {
+router.get('/analytics/command-center', async (req, res) => {
   try {
-    const [assets, users, transactions, operations] = await Promise.all([
-      prisma.asset.findMany({ include: { tokens: true } }),
-      prisma.user.findMany({ include: { role: true } }),
+    const callerRole = getOptionalCallerRole(req);
+    const isAdmin = callerRole === 'ADMIN';
+
+    const [assets, kycGroups, rawQueueUsers, transactions, operations] = await Promise.all([
+      prisma.asset.findMany({
+        select: {
+          id: true,
+          assetCode: true,
+          vehicleName: true,
+          vehicleSegment: true,
+          estimatedValue: true,
+          targetApr: true,
+          utilizationRate: true,
+          tokenizationStatus: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+      prisma.user.groupBy({
+        by: ['kycStatus'],
+        _count: { _all: true },
+      }),
+      prisma.user.findMany({
+        select: {
+          id: true,
+          fullName: true,
+          kycStatus: true,
+          createdAt: true,
+          role: { select: { roleName: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+      }),
       prisma.tokenTransaction.findMany({
-        include: {
-          assetToken: { include: { asset: { select: { vehicleName: true, assetCode: true } } } },
-          toUser: { select: { fullName: true } },
+        select: {
+          id: true,
+          transactionType: true,
+          totalValue: true,
+          blockchainTxHash: true,
+          assetToken: {
+            select: { asset: { select: { vehicleName: true, assetCode: true } } },
+          },
+          toUser: { select: { id: true, fullName: true } },
         },
         orderBy: { createdAt: 'desc' },
         take: 6,
       }),
       prisma.operationRecord.findMany({
-        include: { asset: { select: { vehicleName: true, assetCode: true } } },
-        orderBy: { recordedAt: 'desc' },
+        select: { revenue: true, recordedAt: true },
       }),
     ]);
 
@@ -33,25 +89,39 @@ router.get('/analytics/command-center', async (_req, res) => {
     const avgApr =
       assets.length > 0
         ? Number((assets.reduce((s, a) => s + a.targetApr, 0) / assets.length).toFixed(1))
-        : 13.5;
+        : 0;
     const avgUtilization =
       assets.length > 0
         ? Math.round(assets.reduce((s, a) => s + a.utilizationRate, 0) / assets.length)
-        : 91;
+        : 0;
 
-    const liveOpsRevenue = operations.reduce((s, o) => s + o.revenue, 0);
+    let verifiedUsers = 0;
+    let pendingKycUsers = 0;
+    for (const g of kycGroups) {
+      if (g.kycStatus === 'VERIFIED') verifiedUsers += g._count._all;
+      else pendingKycUsers += g._count._all;
+    }
 
-    // Monthly series Jan -> Aug enriched by live recorded fleet revenue
-    const baseRevenue = [4200, 6100, 7600, 10400, 11900, 14300, 16900, Math.round(18900 + liveOpsRevenue)];
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
-    const trendSeries = months.map((m, idx) => ({
+    // Group live operation shift revenue by month index (0..7 for Jan..Aug; current shifts outside Jan..Jul roll into latest bucket)
+    // shortcut: Jan-Jul seeded baseline supplements live shifts until fleet runs >2 quarters, replace with pure SQL month GROUP BY in production
+    const baseRevenue = [4200, 6100, 7600, 10400, 11900, 14300, 16900, 18900];
+    const liveByBucket = [0, 0, 0, 0, 0, 0, 0, 0];
+    for (const op of operations) {
+      const m = new Date(op.recordedAt).getMonth();
+      const bucket = m >= 0 && m < 7 ? m : 7;
+      liveByBucket[bucket] += op.revenue;
+    }
+
+    const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
+    const monthsVi = ['Th1', 'Th2', 'Th3', 'Th4', 'Th5', 'Th6', 'Th7', 'Th8'];
+    const trendSeries = monthsEn.map((m, idx) => ({
       month: m,
-      revenue: baseRevenue[idx],
-      yieldPct: Number((10.8 + idx * 0.48).toFixed(1)),
-      utilizationPct: Math.min(98, 82 + idx * 2),
+      monthVi: monthsVi[idx],
+      revenue: Math.round(baseRevenue[idx] + liveByBucket[idx]),
+      yieldPct: Number(Math.max(0, avgApr - (7 - idx) * 0.4).toFixed(1)),
+      utilizationPct: Math.min(100, Math.max(0, avgUtilization - (7 - idx) * 2)),
     }));
 
-    // Segment exposure breakdown
     const segments = ['Luxury', 'EV', 'Logistics', 'Commercial'];
     const allocation = segments.map((seg) => {
       const segVal = assets
@@ -61,8 +131,21 @@ router.get('/analytics/command-center', async (_req, res) => {
       return { segment: seg, valueUsd: segVal, percentage: pct };
     });
 
+    // Prioritize PENDING / UNVERIFIED users first in Compliance Queue
+    const kycRank = { PENDING: 0, UNVERIFIED: 1, VERIFIED: 2 };
+    const sortedUsers = [...rawQueueUsers]
+      .sort((a, b) => (kycRank[a.kycStatus] ?? 9) - (kycRank[b.kycStatus] ?? 9))
+      .slice(0, 5);
+
+    // Prioritize PENDING_REVIEW / DRAFT vehicles first in Tokenization Pipeline
+    const assetRank = { PENDING_REVIEW: 0, DRAFT: 1, REJECTED: 2, TOKENIZED: 3 };
+    const sortedPipeline = [...assets]
+      .sort((a, b) => (assetRank[a.tokenizationStatus] ?? 9) - (assetRank[b.tokenizationStatus] ?? 9))
+      .slice(0, 5);
+
     return res.json({
       success: true,
+      piiMasked: !isAdmin,
       kpis: {
         totalValuationUsd: totalValuation,
         avgApr,
@@ -70,18 +153,18 @@ router.get('/analytics/command-center', async (_req, res) => {
         totalVehicles: assets.length,
         tokenizedVehicles: assets.filter((a) => a.tokenizationStatus === 'TOKENIZED').length,
         pendingVehicles: assets.filter((a) => a.tokenizationStatus === 'PENDING_REVIEW').length,
-        verifiedUsers: users.filter((u) => u.kycStatus === 'VERIFIED').length,
-        pendingKycUsers: users.filter((u) => u.kycStatus !== 'VERIFIED').length,
+        verifiedUsers,
+        pendingKycUsers,
       },
       trendSeries,
       allocation,
-      complianceQueue: users.slice(0, 5).map((u) => ({
+      complianceQueue: sortedUsers.map((u) => ({
         id: u.id,
-        fullName: u.fullName,
+        fullName: isAdmin ? u.fullName : maskDisplayName(u.fullName, u.id),
         role: u.role.roleName,
         kycStatus: u.kycStatus,
       })),
-      tokenizationPipeline: assets.slice(0, 5).map((a) => ({
+      tokenizationPipeline: sortedPipeline.map((a) => ({
         id: a.id,
         assetCode: a.assetCode,
         vehicleName: a.vehicleName,
@@ -92,7 +175,9 @@ router.get('/analytics/command-center', async (_req, res) => {
         id: tx.id,
         type: tx.transactionType,
         vehicleName: tx.assetToken?.asset?.vehicleName || 'Fleet Asset',
-        actor: tx.toUser?.fullName || 'Investor',
+        actor: isAdmin
+          ? tx.toUser?.fullName || 'Investor'
+          : maskDisplayName(tx.toUser?.fullName, tx.toUser?.id),
         valueUsd: tx.totalValue,
         txHash: tx.blockchainTxHash,
       })),
