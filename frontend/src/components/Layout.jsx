@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink, Link, useNavigate } from 'react-router-dom';
+import { NavLink, Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import {
   Activity,
   LayoutGrid,
@@ -26,6 +26,8 @@ export default function Layout({ children }) {
   const { lang, setLang, t } = useLanguage();
   const { user, logout, linkWallet } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isDesktop, setIsDesktop] = useState(() =>
@@ -220,20 +222,42 @@ export default function Layout({ children }) {
             <button
               type="button"
               aria-label={t.searchPlaceholder}
-              onClick={() => navigate('/marketplace')}
+              onClick={() => {
+                if (location.pathname !== '/marketplace') {
+                  navigate('/marketplace?focus=1');
+                } else {
+                  document.getElementById('marketplace-search-input')?.focus();
+                }
+              }}
               className="sm:hidden min-w-[44px] min-h-[44px] p-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-600 hover:bg-slate-100 flex items-center justify-center shrink-0"
             >
               <Search className="w-4 h-4" />
             </button>
             <div className="hidden sm:block relative flex-1 min-w-0">
-              <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
-                type="text"
-                readOnly
+                type="search"
                 aria-label={t.searchPlaceholder}
-                onClick={() => navigate('/marketplace')}
+                value={location.pathname === '/marketplace' ? searchParams.get('q') || '' : ''}
+                onFocus={() => {
+                  if (location.pathname !== '/marketplace') {
+                    navigate('/marketplace');
+                  }
+                }}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (location.pathname === '/marketplace') {
+                    const next = new URLSearchParams(searchParams);
+                    if (val) next.set('q', val);
+                    else next.delete('q');
+                    next.delete('focus');
+                    setSearchParams(next, { replace: true });
+                  } else {
+                    navigate(val ? `/marketplace?q=${encodeURIComponent(val)}` : '/marketplace');
+                  }
+                }}
                 placeholder={t.searchPlaceholder}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-sm text-slate-700 placeholder:text-slate-500 focus:outline-none cursor-pointer"
+                className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-sm text-slate-800 placeholder:text-slate-500 focus:outline-none focus:bg-white focus:border-teal-600"
               />
             </div>
           </div>

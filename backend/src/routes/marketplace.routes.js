@@ -11,31 +11,63 @@ import {
 
 const router = Router();
 
-// API-07: GET /api/v1/marketplace/assets
+// API-07: GET /api/v1/marketplace/assets (Public Marketplace — strictly TOKENIZED vehicles, zero PII/holdings leak)
 router.get('/marketplace/assets', async (req, res) => {
   try {
     const segment = (req.query.segment || 'ALL').trim();
     const search = (req.query.search || '').trim().toLowerCase();
 
-    const assets = await prisma.asset.findMany({
-      include: {
+    const rawAssets = await prisma.asset.findMany({
+      where: { tokenizationStatus: 'TOKENIZED' },
+      select: {
+        id: true,
+        assetCode: true,
+        vehicleName: true,
+        vehicleSegment: true,
+        licensePlate: true,
+        manufactureYear: true,
+        location: true,
+        estimatedValue: true,
+        targetApr: true,
+        utilizationRate: true,
+        usageStatus: true,
+        tokenizationStatus: true,
+        imageUrl: true,
+        createdAt: true,
         tokens: {
-          include: {
-            holdings: true,
+          select: {
+            id: true,
+            tokenSymbol: true,
+            tokenStandard: true,
+            contractAddress: true,
+            vaultAddress: true,
+            totalSupply: true,
+            availableSupply: true,
+            unitPrice: true,
+            holdings: {
+              where: { tokenBalance: { gt: 0 } },
+              select: { id: true },
+            },
           },
         },
-        documents: true,
-        owner: { select: { fullName: true } },
       },
       orderBy: { createdAt: 'desc' },
     });
 
-    const filtered = assets.filter((a) => {
+    const sanitized = rawAssets.map((a) => ({
+      ...a,
+      tokens: a.tokens.map(({ holdings, ...tk }) => ({
+        ...tk,
+        investorCount: holdings.length,
+      })),
+    }));
+
+    const filtered = sanitized.filter((a) => {
       if (segment !== 'ALL' && a.vehicleSegment.toLowerCase() !== segment.toLowerCase()) {
         return false;
       }
       if (search) {
-        const hay = `${a.vehicleName} ${a.assetCode} ${a.licensePlate} ${a.location} ${a.tokens?.[0]?.contractAddress || ''}`.toLowerCase();
+        const hay = `${a.vehicleName} ${a.assetCode} ${a.licensePlate} ${a.location} ${a.tokens?.[0]?.contractAddress || ''} ${a.tokens?.[0]?.tokenSymbol || ''}`.toLowerCase();
         if (!hay.includes(search)) return false;
       }
       return true;
