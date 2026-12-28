@@ -24,10 +24,47 @@ export default function LoginPage() {
   const [roleName, setRoleName] = useState('INVESTOR');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  const validateForm = () => {
+    const errs = {};
+    const vi = lang === 'vi';
+    if (!fullName.trim()) {
+      errs.fullName = vi ? 'Vui lòng nhập họ và tên.' : 'Please enter your full name.';
+    }
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      errs.email = vi ? 'Vui lòng nhập email.' : 'Email is required.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      errs.email = vi ? 'Email không đúng định dạng.' : 'Invalid email address.';
+    }
+    if (!password) {
+      errs.password = vi ? 'Vui lòng nhập mật khẩu.' : 'Password is required.';
+    } else if (password.length < 6) {
+      errs.password = vi ? 'Mật khẩu tối thiểu 6 ký tự.' : 'Password must be at least 6 characters.';
+    }
+    const phone = phoneNumber.trim();
+    if (!phone) {
+      errs.phone = vi ? 'Vui lòng nhập số điện thoại.' : 'Phone number is required.';
+    } else if (!/^0\d{9}$/.test(phone)) {
+      errs.phone = vi ? 'Số điện thoại gồm 10 chữ số và bắt đầu bằng 0.' : 'Phone must be 10 digits starting with 0.';
+    }
+    return errs;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+
+    if (mode === 'register') {
+      const errs = validateForm();
+      if (Object.keys(errs).length > 0) {
+        setFieldErrors(errs);
+        return;
+      }
+      setFieldErrors({});
+    }
+
     setBusy(true);
     try {
       if (mode === 'login') {
@@ -89,7 +126,7 @@ export default function LoginPage() {
       </div>
 
       {/* Center Auth Vault Card matching Fig 5.16 */}
-      <div className="relative z-10 w-full max-w-[440px] mx-auto my-8">
+      <div className="relative z-10 w-full max-w-[520px] mx-auto my-8">
         <div className="text-center mb-7">
           <div className="inline-flex items-center gap-2.5 mb-5">
             <div className="w-11 h-11 rounded-2xl bg-blue-600 shadow-lg shadow-blue-600/30 flex items-center justify-center">
@@ -121,7 +158,7 @@ export default function LoginPage() {
         </div>
 
         <div className="rounded-3xl bg-[#0E1525]/95 border border-slate-800/90 shadow-2xl overflow-hidden">
-          <form onSubmit={handleSubmit} className="p-7 space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="p-8 space-y-4">
             {error && (
               <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-medium flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -132,20 +169,31 @@ export default function LoginPage() {
             {mode === 'register' && (
               <>
                 <div>
-                  <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-1.5">
+                  <label htmlFor="field-fullname" className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-1.5">
                     {lang === 'vi' ? 'HỌ VÀ TÊN / TỔ CHỨC' : 'FULL NAME / ENTITY'}
                   </label>
                   <div className="relative">
                     <User className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
+                      id="field-fullname"
                       type="text"
                       required
                       value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
+                      onChange={(e) => {
+                        setFullName(e.target.value);
+                        setFieldErrors((prev) => ({ ...prev, fullName: undefined }));
+                      }}
                       placeholder="Nguyễn Văn A"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#090E1A] border border-slate-800 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500"
+                      aria-invalid={!!fieldErrors.fullName}
+                      aria-describedby={fieldErrors.fullName ? 'field-fullname-error' : undefined}
+                      className={`w-full pl-10 pr-4 py-3 rounded-xl bg-[#090E1A] border text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500 ${fieldErrors.fullName ? 'border-rose-500' : 'border-slate-800'}`}
                     />
                   </div>
+                  {fieldErrors.fullName && (
+                    <p id="field-fullname-error" className="text-[11px] font-medium text-rose-400 mt-1.5">
+                      {fieldErrors.fullName}
+                    </p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -164,44 +212,69 @@ export default function LoginPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-1.5">
+                    <label htmlFor="field-phone" className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-1.5">
                       {lang === 'vi' ? 'SỐ ĐIỆN THOẠI' : 'PHONE NUMBER'}
                     </label>
                     <div className="relative">
                       <Phone className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
-                        type="text"
+                        id="field-phone"
+                        type="tel"
+                        required
+                        maxLength={10}
+                        inputMode="numeric"
                         value={phoneNumber}
-                        onChange={(e) => setPhoneNumber(e.target.value)}
-                        placeholder="0909..."
-                        className="w-full pl-9 pr-3 py-3 rounded-xl bg-[#090E1A] border border-slate-800 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500"
+                        onChange={(e) => {
+                          setPhoneNumber(e.target.value.replace(/\D/g, ''));
+                          setFieldErrors((prev) => ({ ...prev, phone: undefined }));
+                        }}
+                        placeholder="0XXXXXXXXX"
+                        aria-invalid={!!fieldErrors.phone}
+                        aria-describedby={fieldErrors.phone ? 'field-phone-error' : undefined}
+                        className={`w-full pl-9 pr-3 py-3 rounded-xl bg-[#090E1A] border text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500 ${fieldErrors.phone ? 'border-rose-500' : 'border-slate-800'}`}
                       />
                     </div>
+                    {fieldErrors.phone && (
+                      <p id="field-phone-error" className="text-[11px] font-medium text-rose-400 mt-1.5">
+                        {fieldErrors.phone}
+                      </p>
+                    )}
                   </div>
                 </div>
               </>
             )}
 
             <div>
-              <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-1.5">
+              <label htmlFor="field-email" className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-1.5">
                 EMAIL
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="field-email"
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                  }}
                   placeholder="investor@carflow.vn"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#090E1A] border border-slate-800 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500"
+                  aria-invalid={!!fieldErrors.email}
+                  aria-describedby={fieldErrors.email ? 'field-email-error' : undefined}
+                  className={`w-full pl-10 pr-4 py-3 rounded-xl bg-[#090E1A] border text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500 ${fieldErrors.email ? 'border-rose-500' : 'border-slate-800'}`}
                 />
               </div>
+              {fieldErrors.email && (
+                <p id="field-email-error" className="text-[11px] font-medium text-rose-400 mt-1.5">
+                  {fieldErrors.email}
+                </p>
+              )}
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-400">
+                <label htmlFor="field-password" className="block text-[11px] font-bold tracking-wider uppercase text-slate-400">
                   {lang === 'vi' ? 'MẬT KHẨU' : 'PASSWORD'}
                 </label>
                 {mode === 'login' && (
@@ -213,14 +286,25 @@ export default function LoginPage() {
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="field-password"
                   type="password"
                   required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                  }}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#090E1A] border border-slate-800 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500"
+                  aria-invalid={!!fieldErrors.password}
+                  aria-describedby={fieldErrors.password ? 'field-password-error' : undefined}
+                  className={`w-full pl-10 pr-4 py-3 rounded-xl bg-[#090E1A] border text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500 ${fieldErrors.password ? 'border-rose-500' : 'border-slate-800'}`}
                 />
               </div>
+              {fieldErrors.password && (
+                <p id="field-password-error" className="text-[11px] font-medium text-rose-400 mt-1.5">
+                  {fieldErrors.password}
+                </p>
+              )}
             </div>
 
             <button
@@ -271,7 +355,7 @@ export default function LoginPage() {
             </div>
           </form>
 
-          <div className="px-7 py-4 bg-[#131C31]/70 border-t border-slate-800/80 text-center text-xs text-slate-400">
+          <div className="px-8 py-4 bg-[#131C31]/70 border-t border-slate-800/80 text-center text-xs text-slate-400">
             {mode === 'login' ? (
               <>
                 {lang === 'vi' ? 'Chưa có tài khoản CarFlow?' : "Don't have an account?"}{' '}
@@ -280,6 +364,11 @@ export default function LoginPage() {
                   onClick={() => {
                     setMode('register');
                     setError(null);
+                    setFieldErrors({});
+                    setEmail('');
+                    setPassword('');
+                    setFullName('');
+                    setPhoneNumber('');
                   }}
                   className="font-bold text-blue-400 hover:text-blue-300 ml-1"
                 >
@@ -294,6 +383,9 @@ export default function LoginPage() {
                   onClick={() => {
                     setMode('login');
                     setError(null);
+                    setFieldErrors({});
+                    setEmail('admin@carflow.vn');
+                    setPassword('CarFlow@2026');
                   }}
                   className="font-bold text-blue-400 hover:text-blue-300 ml-1"
                 >
@@ -307,7 +399,7 @@ export default function LoginPage() {
 
       {/* Footer Security Banner matching Fig 5.16 */}
       <div className="relative z-10 text-center text-[10px] font-bold tracking-[0.2em] text-slate-600 uppercase">
-        JWT RBAC AUTHENTICATION &nbsp;|&nbsp; ERC-3643 ONCHAINID READY
+        BANK-GRADE SECURITY &nbsp;|&nbsp; COMPLIANT ON-CHAIN IDENTITY
       </div>
     </div>
   );

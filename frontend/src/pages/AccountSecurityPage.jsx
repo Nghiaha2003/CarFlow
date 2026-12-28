@@ -11,41 +11,77 @@ import {
   Sparkles,
   LogIn,
 } from 'lucide-react';
+import { apiClient } from '../lib/apiClient';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
 const ROLE_PERMISSIONS = {
-  ADMIN: [
-    'Phê duyệt hồ sơ xe & kích hoạt đúc Token hóa RWA on-chain (API-06)',
-    'Xác thực danh tính KYC / ONCHAINID cho ví Nhà đầu tư chuẩn ERC-3643',
-    'Phê duyệt chứng từ bảo dưỡng lớn & ghi bằng chứng bất biến (API-10)',
-    'Đóng băng / thu hồi cổ phần tuân thủ pháp lý & xem toàn bộ Audit Logs',
-  ],
-  OWNER: [
-    'Khai báo tài sản phương tiện vận tải mới vào hệ thống (API-04)',
-    'Tải giấy đăng ký, đăng kiểm, bảo hiểm lên mạng lưu trữ IPFS (API-05)',
-    'Gửi yêu cầu phát hành cổ phần RWA chuẩn ERC-3643 và theo dõi tiến độ gọi vốn',
-  ],
-  INVESTOR: [
-    'Duyệt Sàn giao dịch xe RWA (Marketplace) và kiểm chứng mã CID IPFS (API-07)',
-    'Mua cổ phần VehicleShareToken (ERC-3643) và chuyển nhượng thứ cấp hợp lệ (API-08)',
-    'Theo dõi danh mục đầu tư và rút lợi tức tự động từ DividendVault (ERC-4626)',
-  ],
-  OPERATOR: [
-    'Cập nhật nhật ký hành trình hàng ngày: số km, doanh thu cuốc xe, chi phí sạc/xăng (API-09)',
-    'Báo cáo định kỳ tình trạng kỹ thuật và yêu cầu bảo dưỡng phương tiện được phân công',
-  ],
+  ADMIN: {
+    vi: [
+      'Phê duyệt hồ sơ xe & kích hoạt đúc Token hóa RWA on-chain',
+      'Xác thực danh tính KYC / ONCHAINID cho ví Nhà đầu tư chuẩn ERC-3643',
+      'Phê duyệt chứng từ bảo dưỡng lớn & ghi bằng chứng bất biến',
+      'Đóng băng / thu hồi cổ phần tuân thủ pháp lý & xem toàn bộ Audit Logs',
+    ],
+    en: [
+      'Approve vehicle profiles & activate on-chain RWA token minting',
+      'Verify KYC / ONCHAINID identity for ERC-3643 investor wallets',
+      'Approve major maintenance proofs & record immutable evidence',
+      'Freeze / reclaim compliance shares & view all audit logs',
+    ],
+  },
+  OWNER: {
+    vi: [
+      'Khai báo tài sản phương tiện vận tải mới vào hệ thống',
+      'Tải giấy đăng ký, đăng kiểm, bảo hiểm lên lưu trữ IPFS',
+      'Gửi yêu cầu phát hành cổ phần RWA chuẩn ERC-3643 và theo dõi tiến độ gọi vốn',
+    ],
+    en: [
+      'Register new transport vehicle assets',
+      'Upload registration, inspection & insurance documents to IPFS',
+      'Request ERC-3643 share issuance and track fundraising progress',
+    ],
+  },
+  INVESTOR: {
+    vi: [
+      'Duyệt Sàn giao dịch xe RWA và kiểm chứng mã CID IPFS',
+      'Mua cổ phần VehicleShareToken (ERC-3643) và chuyển nhượng thứ cấp hợp lệ',
+      'Theo dõi danh mục đầu tư và rút lợi tức tự động từ DividendVault (ERC-4626)',
+    ],
+    en: [
+      'Browse the RWA vehicle marketplace & verify IPFS CIDs',
+      'Buy ERC-3643 share tokens & transfer them compliantly',
+      'Track portfolio & auto-claim yield from the ERC-4626 vault',
+    ],
+  },
+  OPERATOR: {
+    vi: [
+      'Cập nhật nhật ký hành trình hàng ngày: số km, doanh thu, chi phí',
+      'Báo cáo tình trạng kỹ thuật và yêu cầu bảo dưỡng phương tiện được phân công',
+    ],
+    en: [
+      'Log daily trip data: mileage, revenue, costs',
+      'Report technical status & request maintenance for assigned vehicles',
+    ],
+  },
 };
 
 export default function AccountSecurityPage() {
-  const { user, linkWallet, submitKycRequest } = useAuth();
+  const { user, setUser, linkWallet, submitKycRequest } = useAuth();
   const { lang } = useLanguage();
 
   const [walletInput, setWalletInput] = useState(user?.walletAddress || '');
-  const [identityNumber, setIdentityNumber] = useState('079203004567');
+  const [identityNumber, setIdentityNumber] = useState('');
   const [busyWallet, setBusyWallet] = useState(false);
   const [busyKyc, setBusyKyc] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const [profileName, setProfileName] = useState(user?.fullName || '');
+  const [profilePhone, setProfilePhone] = useState(user?.phoneNumber || '');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [busyProfile, setBusyProfile] = useState(false);
+  const [busyPassword, setBusyPassword] = useState(false);
 
   if (!user) {
     return (
@@ -79,10 +115,19 @@ export default function AccountSecurityPage() {
         if (accounts?.[0]) {
           setWalletInput(accounts[0]);
           await linkWallet(accounts[0]);
-          setFeedback({ type: 'success', text: 'Đã kết nối và lưu địa chỉ ví MetaMask thành công (API-03)!' });
+          setFeedback({
+            type: 'success',
+            text:
+              lang === 'vi'
+                ? 'Đã kết nối và lưu địa chỉ ví MetaMask thành công.'
+                : 'MetaMask wallet connected and saved successfully.',
+          });
         }
       } catch (err) {
-        setFeedback({ type: 'error', text: err.message || 'Không thể kết nối ví MetaMask.' });
+        setFeedback({
+          type: 'error',
+          text: err.message || (lang === 'vi' ? 'Không thể kết nối ví MetaMask.' : 'Unable to connect MetaMask.'),
+        });
       } finally {
         setBusyWallet(false);
       }
@@ -109,8 +154,8 @@ export default function AccountSecurityPage() {
         type: 'success',
         text:
           lang === 'vi'
-            ? 'Đã cập nhật địa chỉ ví Web3 vào cơ sở dữ liệu & ghi nhận Audit Log (API-03)!'
-            : 'Web3 wallet address linked and recorded in Audit Log (API-03)!',
+            ? 'Đã cập nhật địa chỉ ví Web3 vào cơ sở dữ liệu & ghi nhận Audit Log.'
+            : 'Web3 wallet address linked and recorded in Audit Log.',
       });
     } catch (err) {
       setFeedback({ type: 'error', text: err.message });
@@ -139,19 +184,78 @@ export default function AccountSecurityPage() {
     }
   };
 
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    setFeedback(null);
+    setBusyProfile(true);
+    try {
+      const res = await apiClient('/api/v1/auth/profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ full_name: profileName, phone_number: profilePhone }),
+      });
+      setUser(res.user);
+      setFeedback({
+        type: 'success',
+        text: lang === 'vi' ? 'Cập nhật hồ sơ thành công.' : 'Profile updated successfully.',
+      });
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message });
+    } finally {
+      setBusyProfile(false);
+    }
+  };
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    setFeedback(null);
+    if (newPassword.length < 6) {
+      setFeedback({
+        type: 'error',
+        text: lang === 'vi' ? 'Mật khẩu mới tối thiểu 6 ký tự.' : 'New password must be at least 6 characters.',
+      });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setFeedback({
+        type: 'error',
+        text: lang === 'vi' ? 'Mật khẩu xác nhận không khớp.' : 'Password confirmation does not match.',
+      });
+      return;
+    }
+    setBusyPassword(true);
+    try {
+      const res = await apiClient('/api/v1/auth/password', {
+        method: 'PATCH',
+        body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+      });
+      setFeedback({ type: 'success', text: res.message });
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message });
+    } finally {
+      setBusyPassword(false);
+    }
+  };
+
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       <div>
-        <span className="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg">
-          MODULE 1 · JWT RBAC + WEB3 WALLET + ONCHAINID KYC
-        </span>
         <h1 className="text-2xl font-extrabold text-slate-900 mt-2">
           {lang === 'vi' ? 'Hồ sơ Định danh, Phân quyền & Ví Web3' : 'Identity, RBAC Permissions & Web3 Wallet'}
         </h1>
+        <p className="text-sm text-slate-500 mt-1">
+          {lang === 'vi'
+            ? 'Quản lý thông tin cá nhân, ví Web3 và hồ sơ định danh tuân thủ của bạn.'
+            : 'Manage your profile, Web3 wallet and compliance identity.'}
+        </p>
       </div>
 
       {feedback && (
         <div
+          role="alert"
+          aria-live="polite"
           className={`p-4 rounded-2xl border text-sm font-medium flex items-start gap-2.5 ${
             feedback.type === 'success'
               ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
@@ -184,11 +288,11 @@ export default function AccountSecurityPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-              <div className="text-[10px] font-bold uppercase text-slate-400">RBAC ROLE</div>
+              <div className="text-[10px] font-bold text-slate-500">{lang === 'vi' ? 'Vai trò' : 'Role'}</div>
               <div className="text-sm font-extrabold text-slate-900 mt-0.5">{user.role}</div>
             </div>
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-              <div className="text-[10px] font-bold uppercase text-slate-400">ERC-3643 KYC</div>
+              <div className="text-[10px] font-bold text-slate-500">KYC</div>
               <div
                 className={`text-sm font-extrabold mt-0.5 ${
                   user.kycStatus === 'VERIFIED'
@@ -198,18 +302,28 @@ export default function AccountSecurityPage() {
                     : 'text-slate-600'
                 }`}
               >
-                {user.kycStatus}
+                {user.kycStatus === 'VERIFIED'
+                  ? lang === 'vi'
+                    ? 'Đã xác thực'
+                    : 'Verified'
+                  : user.kycStatus === 'PENDING'
+                  ? lang === 'vi'
+                    ? 'Đang chờ'
+                    : 'Pending'
+                  : lang === 'vi'
+                  ? 'Chưa xác thực'
+                  : 'Unverified'}
               </div>
             </div>
           </div>
 
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-teal-600" />
               <span>{lang === 'vi' ? 'Quyền hạn vai trò hiện tại' : 'Active Role Permissions'}</span>
             </div>
             <ul className="space-y-2 text-xs text-slate-600">
-              {(ROLE_PERMISSIONS[user.role] || []).map((perm, idx) => (
+              {(ROLE_PERMISSIONS[user.role]?.[lang] || []).map((perm, idx) => (
                 <li key={idx} className="flex items-start gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-teal-500 mt-1.5 shrink-0" />
                   <span>{perm}</span>
@@ -230,8 +344,8 @@ export default function AccountSecurityPage() {
                 <Wallet className="w-4 h-4 text-brand-blue" />
                 <span>
                   {lang === 'vi'
-                    ? 'Liên kết Địa chỉ Ví Web3 (API-03: PUT /api/v1/users/wallet)'
-                    : 'Link Web3 Wallet Address (API-03)'}
+                    ? 'Liên kết Địa chỉ Ví Web3'
+                    : 'Link Web3 Wallet Address'}
                 </span>
               </h3>
               <button
@@ -246,12 +360,14 @@ export default function AccountSecurityPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1.5">
+              <label htmlFor="wallet-address" className="block text-xs font-bold text-slate-600 mb-1.5">
                 {lang === 'vi' ? 'Địa chỉ Ví EVM (Hyperledger Besu / Ethereum)' : 'EVM Wallet Address'}
               </label>
               <input
+                id="wallet-address"
                 type="text"
                 required
+                autoComplete="off"
                 value={walletInput}
                 onChange={(e) => setWalletInput(e.target.value)}
                 placeholder="0x..."
@@ -293,14 +409,17 @@ export default function AccountSecurityPage() {
             </p>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1.5">
+              <label htmlFor="kyc-identity" className="block text-xs font-bold text-slate-600 mb-1.5">
                 {lang === 'vi' ? 'Số CCCD / Mã số Doanh nghiệp' : 'National ID / Business Registration No.'}
               </label>
               <input
+                id="kyc-identity"
                 type="text"
                 required
+                autoComplete="off"
                 value={identityNumber}
                 onChange={(e) => setIdentityNumber(e.target.value)}
+                placeholder={lang === 'vi' ? 'Ví dụ: 079203004567' : 'e.g. 079203004567'}
                 className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-emerald-600"
               />
             </div>
@@ -322,6 +441,130 @@ export default function AccountSecurityPage() {
                 ? 'Gửi Hồ sơ Xác thực KYC'
                 : 'Submit KYC Verification'}
             </button>
+          </form>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <form onSubmit={handleSaveProfile} className="space-y-4">
+            <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-brand-blue" />
+              <span>{lang === 'vi' ? 'Chỉnh sửa Hồ sơ' : 'Edit Profile'}</span>
+            </h3>
+            <div className="space-y-3">
+              <div>
+                <label htmlFor="profile-name" className="block text-xs font-bold text-slate-600 mb-1.5">
+                  {lang === 'vi' ? 'Họ và tên' : 'Full Name'}
+                </label>
+                <input
+                  id="profile-name"
+                  type="text"
+                  required
+                  autoComplete="name"
+                  value={profileName}
+                  onChange={(e) => setProfileName(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-brand-blue"
+                />
+              </div>
+              <div>
+                <label htmlFor="profile-phone" className="block text-xs font-bold text-slate-600 mb-1.5">
+                  {lang === 'vi' ? 'Số điện thoại' : 'Phone Number'}
+                </label>
+                <input
+                  id="profile-phone"
+                  type="tel"
+                  autoComplete="tel"
+                  value={profilePhone}
+                  onChange={(e) => setProfilePhone(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-brand-blue"
+                />
+              </div>
+            </div>
+            <div className="flex justify-center">
+              <button
+                type="submit"
+                disabled={busyProfile}
+                className="px-5 py-2.5 rounded-xl bg-brand-blue hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-bold transition"
+              >
+                {busyProfile
+                  ? lang === 'vi'
+                    ? 'Đang lưu...'
+                    : 'Saving...'
+                  : lang === 'vi'
+                  ? 'Lưu Hồ sơ'
+                  : 'Save Profile'}
+              </button>
+            </div>
+          </form>
+
+          <form
+            onSubmit={handleChangePassword}
+            className="space-y-4 lg:border-l lg:border-slate-100 lg:pl-8"
+          >
+            <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <KeyRound className="w-4 h-4 text-amber-600" />
+              <span>{lang === 'vi' ? 'Đổi Mật khẩu' : 'Change Password'}</span>
+            </h3>
+            <div>
+              <label htmlFor="current-password" className="block text-xs font-bold text-slate-600 mb-1.5">
+                {lang === 'vi' ? 'Mật khẩu hiện tại' : 'Current Password'}
+              </label>
+              <input
+                id="current-password"
+                type="password"
+                required
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-amber-500"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="new-password" className="block text-xs font-bold text-slate-600 mb-1.5">
+                  {lang === 'vi' ? 'Mật khẩu mới' : 'New Password'}
+                </label>
+                <input
+                  id="new-password"
+                  type="password"
+                  required
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-amber-500"
+                />
+              </div>
+              <div>
+                <label htmlFor="confirm-password" className="block text-xs font-bold text-slate-600 mb-1.5">
+                  {lang === 'vi' ? 'Xác nhận mật khẩu mới' : 'Confirm New Password'}
+                </label>
+                <input
+                  id="confirm-password"
+                  type="password"
+                  required
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+            <div className="flex justify-center">
+              <button
+                type="submit"
+                disabled={busyPassword}
+                className="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-50 text-white text-xs font-bold transition"
+              >
+                {busyPassword
+                  ? lang === 'vi'
+                    ? 'Đang đổi...'
+                    : 'Changing...'
+                  : lang === 'vi'
+                  ? 'Đổi Mật khẩu'
+                  : 'Change Password'}
+              </button>
+            </div>
           </form>
         </div>
       </div>

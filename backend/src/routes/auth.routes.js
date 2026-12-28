@@ -279,4 +279,89 @@ router.post('/users/kyc-request', authenticateJWT, async (req, res) => {
   }
 });
 
+// PATCH /api/v1/auth/profile (Update display name & phone)
+router.patch('/auth/profile', authenticateJWT, async (req, res) => {
+  try {
+    const fullName = (req.body.full_name || req.body.fullName || '').trim();
+    const phoneNumber = (req.body.phone_number || req.body.phoneNumber || '').trim() || null;
+
+    if (!fullName) {
+      return res.status(400).json({
+        success: false,
+        code: 'INVALID_PROFILE',
+        message: 'Vui lòng nhập họ tên.',
+      });
+    }
+
+    const oldUser = await prisma.user.findUnique({ where: { id: req.user.id } });
+    const updated = await prisma.user.update({
+      where: { id: req.user.id },
+      data: { fullName, phoneNumber },
+      include: { role: true },
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        actorId: req.user.id,
+        action: 'UPDATE_PROFILE',
+        entityType: 'user',
+        entityId: req.user.id,
+        oldValue: JSON.stringify({ fullName: oldUser.fullName, phoneNumber: oldUser.phoneNumber }),
+        newValue: JSON.stringify({ fullName, phoneNumber }),
+      },
+    });
+
+    return res.json({
+      success: true,
+      message: 'Cập nhật thông tin tài khoản thành công.',
+      user: serializeUser(updated),
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, code: 'INTERNAL_ERROR', message: err.message });
+  }
+});
+
+// PATCH /api/v1/auth/password (Change password)
+router.patch('/auth/password', authenticateJWT, async (req, res) => {
+  try {
+    const currentPassword = req.body.current_password || req.body.currentPassword || '';
+    const newPassword = req.body.new_password || req.body.newPassword || '';
+
+    if (!currentPassword || !newPassword || newPassword.length < 6) {
+      return res.status(400).json({
+        success: false,
+        code: 'INVALID_PASSWORD',
+        message: 'Vui lòng nhập mật khẩu hiện tại và mật khẩu mới (tối thiểu 6 ký tự).',
+      });
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    const matched = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!matched) {
+      return res.status(400).json({
+        success: false,
+        code: 'WRONG_CURRENT_PASSWORD',
+        message: 'Mật khẩu hiện tại không chính xác.',
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    await prisma.user.update({ where: { id: req.user.id }, data: { passwordHash } });
+
+    await prisma.auditLog.create({
+      data: {
+        actorId: req.user.id,
+        action: 'CHANGE_PASSWORD',
+        entityType: 'user',
+        entityId: req.user.id,
+        newValue: JSON.stringify({ changed: true }),
+      },
+    });
+
+    return res.json({ success: true, message: 'Đổi mật khẩu thành công.' });
+  } catch (err) {
+    return res.status(500).json({ success: false, code: 'INTERNAL_ERROR', message: err.message });
+  }
+});
+
 export default router;
