@@ -70,9 +70,6 @@ export default function TransfersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <span className="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
-          MODULE 5 · ON-CHAIN TRANSACTION LEDGER & COMPLIANT P2P TRANSFERS
-        </span>
         <h1 className="text-2xl font-extrabold text-slate-900 mt-2">
           {lang === 'vi'
             ? 'Lịch sử Giao dịch & Chuyển nhượng Tuân thủ ERC-3643'

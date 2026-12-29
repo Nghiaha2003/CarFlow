@@ -20,6 +20,10 @@ export default function OperationsPage() {
   const [note, setNote] = useState('Khai thác ca ngày hợp đồng đưa đón chuyên gia + phí sạc trạm 150kW.');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const [incidentAssetId, setIncidentAssetId] = useState('');
+  const [incidentType, setIncidentType] = useState('SỰ CỐ');
+  const [incidentNote, setIncidentNote] = useState('');
+  const [submittingIncident, setSubmittingIncident] = useState(false);
 
   const loadRecords = useCallback(async (signal) => {
     try {
@@ -31,8 +35,10 @@ export default function OperationsPage() {
         const firstTokenized = (res.assets || []).find((a) => a.tokenizationStatus === 'TOKENIZED');
         if (firstTokenized) {
           setAssetId((prev) => prev || firstTokenized.id);
+          setIncidentAssetId((prev) => prev || firstTokenized.id);
         } else if (res.assets?.[0]) {
           setAssetId((prev) => prev || res.assets[0].id);
+          setIncidentAssetId((prev) => prev || res.assets[0].id);
         }
       }
     } catch {
@@ -81,13 +87,36 @@ export default function OperationsPage() {
     }
   };
 
+  const handleIncidentSubmit = async (e) => {
+    e.preventDefault();
+    setFeedback(null);
+    setSubmittingIncident(true);
+    try {
+      const res = await apiClient('/api/v1/operation/records', {
+        method: 'POST',
+        body: JSON.stringify({
+          asset_id: incidentAssetId,
+          operation_status: 'MAINTENANCE',
+          mileage: 0,
+          revenue: 0,
+          cost: 0,
+          note: `[${incidentType}] ${incidentNote}`,
+        }),
+      });
+      setFeedback({ type: 'success', text: res.message });
+      setIncidentNote('');
+      await loadRecords();
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message });
+    } finally {
+      setSubmittingIncident(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
-            MODULE 6 · DAILY FLEET OPERATIONS & ERC-4626 REVENUE DEPOSIT (API-09)
-          </span>
           <h1 className="text-2xl font-extrabold text-slate-900 mt-2">
             {lang === 'vi'
               ? 'Nhật ký Vận hành Đội xe & Phân phối Dòng tiền Thực tế'
@@ -126,7 +155,7 @@ export default function OperationsPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left 5 Cols: Log Operation Shift Form (API-09) */}
+        {/* Left 5 Cols: Log Operation Shift Form */}
         <form
           onSubmit={handleSubmit}
           className="lg:col-span-5 bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm space-y-4 h-fit"
@@ -135,8 +164,8 @@ export default function OperationsPage() {
             <PlusCircle className="w-4 h-4 text-teal-600" />
             <span>
               {lang === 'vi'
-                ? 'Khai báo Ca Vận hành Hàng ngày (API-09)'
-                : 'Record Daily Operation Shift (API-09)'}
+                ? 'Khai báo Ca Vận hành Hàng ngày'
+                : 'Record Daily Operation Shift'}
             </span>
           </h2>
 
@@ -180,9 +209,9 @@ export default function OperationsPage() {
                 onChange={(e) => setOperationStatus(e.target.value)}
                 className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold"
               >
-                <option value="COMPLETED_SHIFT">Hoàn tất ca chạy</option>
-                <option value="CHARGING">Sạc pin / Tiếp nhiên liệu</option>
-                <option value="MAINTENANCE">Bảo dưỡng định kỳ</option>
+                <option value="COMPLETED_SHIFT">{lang === 'vi' ? 'Hoàn tất ca chạy' : 'Completed Shift'}</option>
+                <option value="CHARGING">{lang === 'vi' ? 'Sạc pin / Tiếp nhiên liệu' : 'Charging / Refueling'}</option>
+                <option value="MAINTENANCE">{lang === 'vi' ? 'Bảo dưỡng định kỳ' : 'Routine Maintenance'}</option>
               </select>
             </div>
           </div>
@@ -247,10 +276,12 @@ export default function OperationsPage() {
             className="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white text-xs font-extrabold uppercase tracking-wider transition"
           >
             {submitting
-              ? 'Syncing Record & ERC-4626 Vault...'
+              ? lang === 'vi'
+                ? 'Đang đồng bộ & nạp ERC-4626 Vault...'
+                : 'Syncing Record & ERC-4626 Vault...'
               : lang === 'vi'
-              ? 'Lưu Nhật ký & Nạp Lợi nhuận vào Vault (API-09)'
-              : 'Save Log & Deposit Revenue to Vault (API-09)'}
+              ? 'Lưu Nhật ký & Nạp Lợi nhuận vào Vault'
+              : 'Save Log & Deposit Revenue to Vault'}
           </button>
         </form>
 
@@ -312,6 +343,77 @@ export default function OperationsPage() {
           )}
         </div>
       </div>
+
+      <form
+        onSubmit={handleIncidentSubmit}
+        className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm space-y-4"
+      >
+        <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-amber-600" />
+          <span>{lang === 'vi' ? 'Báo cáo Sự cố / Yêu cầu Bảo dưỡng' : 'Report Incident / Maintenance Request'}</span>
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+              {lang === 'vi' ? 'Phương tiện' : 'Vehicle'}
+            </label>
+            <select
+              value={incidentAssetId}
+              onChange={(e) => setIncidentAssetId(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold"
+            >
+              {assets.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.assetCode} — {a.vehicleName}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+              {lang === 'vi' ? 'Loại báo cáo' : 'Report Type'}
+            </label>
+            <select
+              value={incidentType}
+              onChange={(e) => setIncidentType(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold"
+            >
+              <option value="SỰ CỐ">{lang === 'vi' ? 'Sự cố kỹ thuật' : 'Technical Incident'}</option>
+              <option value="BẢO DƯỠNG">{lang === 'vi' ? 'Yêu cầu bảo dưỡng' : 'Maintenance Request'}</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+            {lang === 'vi' ? 'Mô tả chi tiết' : 'Description'}
+          </label>
+          <textarea
+            rows={3}
+            required
+            value={incidentNote}
+            onChange={(e) => setIncidentNote(e.target.value)}
+            placeholder={
+              lang === 'vi'
+                ? 'Mô tả sự cố, hư hỏng hoặc hạng mục cần bảo dưỡng...'
+                : 'Describe the fault or maintenance item...'
+            }
+            className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs"
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={!canLogOps || submittingIncident}
+          className="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-40 text-white text-xs font-extrabold uppercase tracking-wider transition"
+        >
+          {submittingIncident
+            ? lang === 'vi'
+              ? 'Đang gửi...'
+              : 'Sending...'
+            : lang === 'vi'
+            ? 'Gửi Báo cáo'
+            : 'Submit Report'}
+        </button>
+      </form>
     </div>
   );
 }

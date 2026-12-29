@@ -415,4 +415,79 @@ router.post('/admin/compliance/freeze', async (req, res) => {
   }
 });
 
+// GET /api/v1/admin/users (List all accounts for management)
+router.get('/admin/users', async (_req, res) => {
+  try {
+    const users = await prisma.user.findMany({
+      include: { role: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    return res.json({
+      success: true,
+      users: users.map((u) => ({
+        id: u.id,
+        fullName: u.fullName,
+        email: u.email,
+        phoneNumber: u.phoneNumber,
+        walletAddress: u.walletAddress,
+        kycStatus: u.kycStatus,
+        status: u.status,
+        role: u.role.roleName,
+        createdAt: u.createdAt,
+      })),
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// PATCH /api/v1/admin/users/:id/status (Lock / unlock account)
+router.patch('/admin/users/:id/status', async (req, res) => {
+  try {
+    const status = (req.body.status || '').toLowerCase();
+    if (!['active', 'locked'].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        code: 'INVALID_STATUS',
+        message: 'Trạng thái phải là active hoặc locked.',
+      });
+    }
+    if (req.params.id === req.user.id) {
+      return res.status(400).json({
+        success: false,
+        code: 'SELF_LOCK',
+        message: 'Không thể tự khóa tài khoản đang dùng.',
+      });
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: req.params.id },
+      data: { status },
+      include: { role: true },
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        actorId: req.user.id,
+        action: status === 'locked' ? 'LOCK_USER_ACCOUNT' : 'UNLOCK_USER_ACCOUNT',
+        entityType: 'user',
+        entityId: updated.id,
+        newValue: JSON.stringify({ email: updated.email, status }),
+      },
+    });
+
+    return res.json({
+      success: true,
+      message: `Đã ${status === 'locked' ? 'khóa' : 'mở khóa'} tài khoản ${updated.email}.`,
+      user: {
+        id: updated.id,
+        email: updated.email,
+        status: updated.status,
+      },
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 export default router;

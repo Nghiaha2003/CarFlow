@@ -54,7 +54,7 @@ router.post(
         });
       }
 
-      if (mileage <= 0) {
+      if (mileage <= 0 && operationStatus === 'COMPLETED_SHIFT') {
         return res.status(400).json({
           success: false,
           code: 'INVALID_MILEAGE',

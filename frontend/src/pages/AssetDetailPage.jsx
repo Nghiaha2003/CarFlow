@@ -200,22 +200,46 @@ export default function AssetDetailPage() {
                   <FileCheck2 className="w-4 h-4 text-teal-600" />
                   <span>IPFS Verified Legal Documents ({asset.documents?.length || 0})</span>
                 </h3>
-                {asset.documents?.map((doc) => (
-                  <div
-                    key={doc.id}
-                    className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                  >
-                    <div className="min-w-0">
-                      <span className="font-bold text-slate-800">{doc.fileName}</span>
-                      <div className="font-mono text-[11px] text-slate-500 truncate">
-                        ipfs://{doc.ipfsCid}
+                {asset.documents?.map((doc) => {
+                  const isImage = /\.(png|jpe?g|webp|gif)$/i.test(doc.fileName || '');
+                  return (
+                    <div
+                      key={doc.id}
+                      className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs flex flex-col gap-2"
+                    >
+                      <div className="flex items-start gap-3">
+                        {isImage && doc.fileUrl && (
+                          <img
+                            src={doc.fileUrl}
+                            alt={doc.fileName}
+                            className="w-16 h-12 object-cover rounded-lg border border-slate-200 shrink-0"
+                          />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <span className="font-bold text-slate-800">{doc.fileName}</span>
+                          <div className="font-mono text-[11px] text-slate-500 truncate">
+                            ipfs://{doc.ipfsCid}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {doc.fileUrl && (
+                            <a
+                              href={doc.fileUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-bold text-brand-blue hover:underline"
+                            >
+                              {lang === 'vi' ? 'Mở' : 'Open'}
+                            </a>
+                          )}
+                          <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                            SHA-256 VERIFIED
+                          </span>
+                        </div>
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px] shrink-0">
-                      SHA-256 VERIFIED
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>

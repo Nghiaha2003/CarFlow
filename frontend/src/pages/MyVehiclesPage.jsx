@@ -22,7 +22,7 @@ export default function MyVehiclesPage() {
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState(null);
 
-  // New Asset Form (API-04)
+  // New Asset Form
   const [vehicleName, setVehicleName] = useState('');
   const [vehicleSegment, setVehicleSegment] = useState('EV');
   const [manufactureYear, setManufactureYear] = useState(2025);
@@ -194,9 +194,6 @@ export default function MyVehiclesPage() {
     <div className="space-y-7">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
-            MODULE 2 · VEHICLE ONBOARDING & IPFS CONTENT ADDRESSING
-          </span>
           <h1 className="text-2xl font-extrabold text-slate-900 mt-2">
             {lang === 'vi'
               ? 'Quản lý Hồ sơ Phương tiện & Chứng từ Pháp lý IPFS'
@@ -211,8 +208,8 @@ export default function MyVehiclesPage() {
             <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0" />
             <span>
               {lang === 'vi'
-                ? `Bạn đang đăng nhập với vai trò ${user.role}. Chỉ vai trò OWNER hoặc ADMIN mới có quyền khai báo xe mới (API-04).`
-                : `Signed in as ${user.role}. Switch to OWNER or ADMIN to register vehicles (API-04).`}
+                ? `Bạn đang đăng nhập với vai trò ${user.role}. Chỉ vai trò OWNER hoặc ADMIN mới có quyền khai báo xe mới.`
+                : `Signed in as ${user.role}. Switch to OWNER or ADMIN to register vehicles.`}
             </span>
           </div>
           <button
@@ -243,7 +240,7 @@ export default function MyVehiclesPage() {
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-7">
-        {/* Left: API-04 Create Vehicle Form */}
+        {/* Left: Create Vehicle Form */}
         {canManageAssets && (
           <form
             onSubmit={handleCreateAsset}
@@ -253,7 +250,7 @@ export default function MyVehiclesPage() {
               <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                 <PlusCircle className="w-4 h-4 text-teal-600" />
                 <span>
-                  {lang === 'vi' ? 'Khai báo Xe Mới (API-04)' : 'New Vehicle Declaration (API-04)'}
+                  {lang === 'vi' ? 'Khai báo Xe Mới' : 'New Vehicle Declaration'}
                 </span>
               </h2>
               <button
@@ -480,16 +477,25 @@ export default function MyVehiclesPage() {
                       key={doc.id}
                       className="p-2.5 rounded-xl bg-white border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                     >
-                      <div className="min-w-0">
-                        <div className="font-bold text-slate-800 flex items-center gap-1.5">
-                          <span className="uppercase text-[10px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
-                            {doc.documentType}
-                          </span>
-                          <span className="truncate">{doc.fileName}</span>
-                        </div>
-                        <div className="text-[11px] text-slate-500 font-mono truncate mt-1 flex items-center gap-1">
-                          <Hash className="w-3 h-3 text-slate-400 shrink-0" />
-                          <span>CID: {doc.ipfsCid}</span>
+                      <div className="min-w-0 flex items-start gap-2.5">
+                        {/\.(png|jpe?g|webp|gif)$/i.test(doc.fileName || '') && doc.fileUrl && (
+                          <img
+                            src={doc.fileUrl}
+                            alt={doc.fileName}
+                            className="w-14 h-11 object-cover rounded-lg border border-slate-200 shrink-0"
+                          />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="font-bold text-slate-800 flex items-center gap-1.5">
+                            <span className="uppercase text-[10px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
+                              {doc.documentType}
+                            </span>
+                            <span className="truncate">{doc.fileName}</span>
+                          </div>
+                          <div className="text-[11px] text-slate-500 font-mono truncate mt-1 flex items-center gap-1">
+                            <Hash className="w-3 h-3 text-slate-400 shrink-0" />
+                            <span>CID: {doc.ipfsCid}</span>
+                          </div>
                         </div>
                       </div>
                       {doc.fileUrl && (

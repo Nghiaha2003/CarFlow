@@ -8,6 +8,7 @@ import {
   Cpu,
   Activity,
   Lock,
+  Users,
 } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
 import { useAuth } from '../context/AuthContext';
@@ -17,13 +18,15 @@ export default function AdminStudioPage() {
   const { user, login } = useAuth();
   const { lang } = useLanguage();
 
-  const [tab, setTab] = useState('onboarding'); // 'onboarding' | 'maintenance' | 'kyc'
+  const [tab, setTab] = useState('onboarding'); // 'onboarding' | 'maintenance' | 'kyc' | 'users'
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [usersLoading, setUsersLoading] = useState(false);
 
-  // Maintenance Proof form (API-10)
+  // Maintenance Proof form
   const [maintAssetId, setMaintAssetId] = useState('');
   const [garageName, setGarageName] = useState('Gara BKU Auto Service');
   const [invoiceCid, setInvoiceCid] = useState('bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku');
@@ -68,6 +71,41 @@ export default function AdminStudioPage() {
     loadOverview(controller.signal);
     return () => controller.abort();
   }, [loadOverview]);
+
+  const loadUsers = useCallback(async () => {
+    setUsersLoading(true);
+    try {
+      const res = await apiClient('/api/v1/admin/users');
+      setUsers(res.users || []);
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message });
+    } finally {
+      setUsersLoading(false);
+    }
+  }, []);
+
+  const handleToggleUserStatus = async (u) => {
+    const nextStatus = u.status === 'active' ? 'locked' : 'active';
+    setBusyId(`user-${u.id}`);
+    try {
+      const res = await apiClient(`/api/v1/admin/users/${u.id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      setFeedback({ type: 'success', text: res.message });
+      setUsers((prev) => prev.map((x) => (x.id === u.id ? { ...x, status: nextStatus } : x)));
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  useEffect(() => {
+    if (tab === 'users') {
+      loadUsers();
+    }
+  }, [tab, loadUsers]);
 
   const handleQuickAdminLogin = async () => {
     try {
@@ -232,6 +270,19 @@ export default function AdminStudioPage() {
         >
           <ShieldCheck className={`w-4 h-4 ${tab === 'kyc' ? 'text-teal-400' : 'text-slate-400'}`} />
           <span>KYC REVIEW ({overview?.users?.length || 0})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setTab('users')}
+          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold tracking-wider uppercase transition ${
+            tab === 'users'
+              ? 'bg-navy-900 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <Users className={`w-4 h-4 ${tab === 'users' ? 'text-teal-400' : 'text-slate-400'}`} />
+          <span>{lang === 'vi' ? 'TÀI KHOẢN' : 'ACCOUNTS'}</span>
         </button>
       </div>
 
@@ -438,15 +489,15 @@ export default function AdminStudioPage() {
         </div>
       ) : tab === 'maintenance' ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* API-10 Immutable Maintenance Proof */}
+          {/* Immutable Maintenance Proof */}
           <form
             onSubmit={handleProveMaintenance}
             className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm space-y-4"
           >
             <h2 className="text-base font-extrabold text-slate-900">
               {lang === 'vi'
-                ? 'Phê duyệt Bảo dưỡng Lớn & Ghi Bằng chứng On-chain (API-10)'
-                : 'Approve & Prove Maintenance On-Chain (API-10)'}
+                ? 'Phê duyệt Bảo dưỡng Lớn & Ghi Bằng chứng'
+                : 'Approve & Prove Maintenance On-Chain'}
             </h2>
             <p className="text-xs text-slate-500">
               {lang === 'vi'
@@ -501,8 +552,8 @@ export default function AdminStudioPage() {
               {busyId === 'maint'
                 ? 'Recording on Blockchain...'
                 : lang === 'vi'
-                ? 'Ghi Bằng chứng Bảo dưỡng Bất biến (API-10)'
-                : 'Record Maintenance Proof On-Chain (API-10)'}
+                ? 'Ghi Bằng chứng Bảo dưỡng Bất biến'
+                : 'Record Maintenance Proof On-Chain'}
             </button>
           </form>
 
@@ -513,7 +564,7 @@ export default function AdminStudioPage() {
           >
             <h2 className="text-base font-extrabold text-slate-900">
               {lang === 'vi'
-                ? 'Phân công Người vận hành Đội xe (asset_operator_assignments)'
+                ? 'Phân công Người vận hành Đội xe'
                 : 'Assign Verified Fleet Operator'}
             </h2>
             <div>
@@ -572,7 +623,7 @@ export default function AdminStudioPage() {
             </div>
           </form>
         </div>
-      ) : (
+      ) : tab === 'kyc' ? (
         /* KYC REVIEW TAB */
         <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm overflow-x-auto">
           <h2 className="text-base font-extrabold text-slate-900 mb-1">
@@ -648,6 +699,104 @@ export default function AdminStudioPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      ) : (
+        /* USER ACCOUNT MANAGEMENT TAB */
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm overflow-x-auto">
+          <h2 className="text-base font-extrabold text-slate-900 mb-1">
+            {lang === 'vi' ? 'Quản lý Tài khoản Người dùng' : 'User Account Management'}
+          </h2>
+          <p className="text-xs text-slate-500 mb-4">
+            {lang === 'vi'
+              ? 'Xem danh sách tài khoản và khóa / mở khóa quyền truy cập.'
+              : 'View all accounts and lock / unlock access.'}
+          </p>
+          {usersLoading ? (
+            <p className="text-xs text-slate-400 py-8 text-center">
+              {lang === 'vi' ? 'Đang tải...' : 'Loading...'}
+            </p>
+          ) : (
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-400 uppercase tracking-wider">
+                  <th className="py-3 pr-4">{lang === 'vi' ? 'Người dùng' : 'User'}</th>
+                  <th className="py-3 pr-4">{lang === 'vi' ? 'Vai trò' : 'Role'}</th>
+                  <th className="py-3 pr-4">{lang === 'vi' ? 'SĐT' : 'Phone'}</th>
+                  <th className="py-3 pr-4">KYC</th>
+                  <th className="py-3 pr-4">{lang === 'vi' ? 'Trạng thái' : 'Status'}</th>
+                  <th className="py-3 text-right">{lang === 'vi' ? 'Thao tác' : 'Action'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {users.map((u) => (
+                  <tr key={u.id}>
+                    <td className="py-3.5 pr-4">
+                      <div className="font-bold text-slate-900">{u.fullName}</div>
+                      <div className="text-slate-500">{u.email}</div>
+                    </td>
+                    <td className="py-3.5 pr-4 font-bold text-slate-700">{u.role}</td>
+                    <td className="py-3.5 pr-4 text-slate-600">{u.phoneNumber || '-'}</td>
+                    <td className="py-3.5 pr-4">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full font-bold ${
+                          u.kycStatus === 'VERIFIED'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : u.kycStatus === 'PENDING'
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {u.kycStatus}
+                      </span>
+                    </td>
+                    <td className="py-3.5 pr-4">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full font-bold ${
+                          u.status === 'active'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-rose-100 text-rose-700'
+                        }`}
+                      >
+                        {u.status === 'active'
+                          ? lang === 'vi'
+                            ? 'Hoạt động'
+                            : 'Active'
+                          : lang === 'vi'
+                          ? 'Đã khóa'
+                          : 'Locked'}
+                      </span>
+                    </td>
+                    <td className="py-3.5 text-right">
+                      {u.id === user.id ? (
+                        <span className="text-slate-400">{lang === 'vi' ? 'Bạn' : 'You'}</span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={busyId === `user-${u.id}`}
+                          onClick={() => handleToggleUserStatus(u)}
+                          className={`px-3 py-1.5 rounded-lg font-bold transition disabled:opacity-40 ${
+                            u.status === 'active'
+                              ? 'border border-rose-200 text-rose-700 hover:bg-rose-50'
+                              : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                          }`}
+                        >
+                          {busyId === `user-${u.id}`
+                            ? '...'
+                            : u.status === 'active'
+                            ? lang === 'vi'
+                              ? 'Khóa'
+                              : 'Lock'
+                            : lang === 'vi'
+                            ? 'Mở khóa'
+                            : 'Unlock'}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       )}
     </div>

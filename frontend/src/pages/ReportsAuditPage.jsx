@@ -81,9 +81,6 @@ export default function ReportsAuditPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
-            MODULE 7 · REPORT GALLERY & ON-CHAIN / OFF-CHAIN CRYPTOGRAPHIC AUDIT
-          </span>
           <h1 className="text-2xl font-extrabold text-slate-900 mt-2">
             {lang === 'vi'
               ? 'Báo cáo Thống kê & Kiểm toán Đối chiếu Chuỗi khối'
@@ -117,15 +114,15 @@ export default function ReportsAuditPage() {
         </div>
       )}
 
-      {/* Report Export Builder (writes to report_logs Bảng 5.17) */}
+      {/* Report Export Builder */}
       <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2 mb-4">
           <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <FileBarChart2 className="w-4 h-4 text-brand-blue" />
             <span>
               {lang === 'vi'
-                ? 'Kết xuất Báo cáo CSV & Ghi vết bảng report_logs (Bảng 5.17)'
-                : 'Generate Exportable CSV Report (report_logs)'}
+                ? 'Xuất báo cáo và lưu nhật ký'
+                : 'Export Report & Save Log'}
             </span>
           </h2>
           {!user && (
@@ -134,7 +131,7 @@ export default function ReportsAuditPage() {
               onClick={() => login('admin@carflow.vn', 'CarFlow@2026')}
               className="px-3 py-1.5 rounded-xl bg-navy-900 text-white text-xs font-bold"
             >
-              Đăng nhập mẫu Admin
+              {lang === 'vi' ? 'Đăng nhập mẫu Admin' : 'Sign in as Demo Admin'}
             </button>
           )}
         </div>
@@ -142,32 +139,32 @@ export default function ReportsAuditPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
           <div>
             <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-              Loại Báo cáo (report_type)
+              {lang === 'vi' ? 'Loại Báo cáo' : 'Report Type'}
             </label>
             <select
               value={reportType}
               onChange={(e) => setReportType(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold"
             >
-              <option value="asset_summary">Tổng hợp Tài sản Phương tiện (asset_summary)</option>
-              <option value="transaction_summary">Tổng hợp Giao dịch Token (transaction_summary)</option>
-              <option value="operation_summary">Tổng hợp Vận hành & Lợi nhuận (operation_summary)</option>
+              <option value="asset_summary">{lang === 'vi' ? 'Tổng hợp Tài sản Phương tiện' : 'Asset Summary'}</option>
+              <option value="transaction_summary">{lang === 'vi' ? 'Tổng hợp Giao dịch Token' : 'Token Transactions'}</option>
+              <option value="operation_summary">{lang === 'vi' ? 'Tổng hợp Vận hành & Lợi nhuận' : 'Operations & Yield'}</option>
             </select>
           </div>
 
           <div>
             <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-              Điều kiện lọc Phân khúc
+              {lang === 'vi' ? 'Điều kiện lọc Phân khúc' : 'Segment Filter'}
             </label>
             <select
               value={segment}
               onChange={(e) => setSegment(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold"
             >
-              <option value="ALL">Tất cả phân khúc (ALL)</option>
-              <option value="EV">Xe điện (EV)</option>
-              <option value="Luxury">Hạng sang (Luxury)</option>
-              <option value="Logistics">Vận tải lạnh (Logistics)</option>
+              <option value="ALL">{lang === 'vi' ? 'Tất cả phân khúc' : 'All Segments'}</option>
+              <option value="EV">{lang === 'vi' ? 'Xe điện' : 'EV'}</option>
+              <option value="Luxury">{lang === 'vi' ? 'Hạng sang' : 'Luxury'}</option>
+              <option value="Logistics">{lang === 'vi' ? 'Vận tải lạnh' : 'Logistics'}</option>
             </select>
           </div>
 
@@ -178,35 +175,43 @@ export default function ReportsAuditPage() {
             className="py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-40 text-white text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-2"
           >
             <Download className="w-4 h-4" />
-            <span>{exporting ? 'Đang kết xuất...' : 'Tạo & Tải Báo cáo CSV'}</span>
+            <span>
+              {exporting
+                ? lang === 'vi'
+                  ? 'Đang kết xuất...'
+                  : 'Exporting...'
+                : lang === 'vi'
+                ? 'Tạo & Tải Báo cáo CSV'
+                : 'Create & Download CSV Report'}
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Live On-Chain vs Off-Chain State Verifier (Bảng 5.19) */}
+      {/* Live On-Chain vs Off-Chain State Verifier */}
       <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm overflow-x-auto">
         <h3 className="text-base font-extrabold text-slate-900 mb-1 flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
           <span>
             {lang === 'vi'
-              ? 'Đối chiếu Tính Toàn vẹn Off-chain (CSDL) ↔ On-chain (EVM Smart Contract)'
+              ? 'Đối chiếu Tính Toàn vẹn'
               : 'Off-Chain DB vs On-Chain Smart Contract Verification'}
           </span>
         </h3>
         <p className="text-xs text-slate-500 mb-4">
           {lang === 'vi'
-            ? 'Truy vấn trực tiếp VehicleIdentityRegistry và VehicleShareToken trên cổng EVM 8545 để kiểm chứng số khung VIN & tổng cung.'
-            : 'Queries VehicleIdentityRegistry and VehicleShareToken live on EVM port 8545.'}
+            ? 'Truy vấn trực tiếp số khung VIN & tổng cung để kiểm chứng'
+            : 'Directly queries VIN & total supply for verification.'}
         </p>
 
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-slate-200 text-slate-400 uppercase tracking-wider">
-              <th className="py-3 pr-4">Mã Xe</th>
+              <th className="py-3 pr-4">{lang === 'vi' ? 'Mã Xe' : 'Asset'}</th>
               <th className="py-3 pr-4">VIN (Off-chain / On-chain)</th>
-              <th className="py-3 pr-4">Tổng Cung ERC-3643</th>
+              <th className="py-3 pr-4">{lang === 'vi' ? 'Tổng Cung ERC-3643' : 'Total Supply'}</th>
               <th className="py-3 pr-4">IPFS CID</th>
-              <th className="py-3 text-right">Kết quả Đối chiếu</th>
+              <th className="py-3 text-right">{lang === 'vi' ? 'Kết quả Đối chiếu' : 'Verification'}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -231,7 +236,13 @@ export default function ReportsAuditPage() {
                         : 'bg-amber-100 text-amber-800'
                     }`}
                   >
-                    {v.synced ? '✓ KHỚP 100% ON-CHAIN' : 'SYNCING'}
+                    {v.synced
+                      ? lang === 'vi'
+                        ? '✓ KHỚP 100% ON-CHAIN'
+                        : '✓ 100% MATCHED'
+                      : lang === 'vi'
+                      ? 'ĐANG ĐỒNG BỘ'
+                      : 'SYNCING'}
                   </span>
                 </td>
               </tr>
@@ -240,7 +251,7 @@ export default function ReportsAuditPage() {
         </table>
       </div>
 
-      {/* Audit Logs Table (Bảng 5.18) */}
+      {/* Audit Logs Table */}
       <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm overflow-x-auto">
         <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-3">
           {lang === 'vi'
@@ -255,7 +266,7 @@ export default function ReportsAuditPage() {
             >
               <div className="min-w-0">
                 <span className="font-extrabold text-navy-900 mr-2">{log.action}</span>
-                <span className="text-slate-500">bởi {log.actor?.fullName}</span>
+                <span className="text-slate-500">{lang === 'vi' ? 'bởi' : 'by'} {log.actor?.fullName}</span>
                 {log.newValue && (
                   <div className="font-mono text-[11px] text-slate-500 truncate mt-0.5">
                     {log.newValue}
@@ -263,7 +274,7 @@ export default function ReportsAuditPage() {
                 )}
               </div>
               <span className="text-[11px] text-slate-400 shrink-0">
-                {new Date(log.createdAt).toLocaleString('vi-VN')}
+                {new Date(log.createdAt).toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US')}
               </span>
             </div>
           ))}
