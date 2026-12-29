@@ -19,13 +19,19 @@ router.get('/admin/overview', async (_req, res) => {
         include: {
           asset: { include: { documents: true, tokens: true } },
           requester: { select: { id: true, fullName: true, email: true, walletAddress: true } },
+          reviewer: { select: { id: true, fullName: true } },
         },
         orderBy: { requestedAt: 'desc' },
       }),
       prisma.asset.findMany({
         include: {
+          owner: { select: { id: true, fullName: true, email: true } },
           documents: true,
           tokens: true,
+          tokenizationRequests: {
+            include: { reviewer: { select: { id: true, fullName: true } } },
+            orderBy: { requestedAt: 'desc' },
+          },
           operatorAssignments: {
             where: { status: 'active' },
             include: { operator: { select: { id: true, fullName: true, email: true } } },
@@ -131,7 +137,7 @@ router.post('/admin/tokenization/approve', async (req, res) => {
   try {
     const assetId = req.body.asset_id || req.body.assetId;
     const decision = (req.body.decision || 'APPROVE').toUpperCase();
-    const reviewNote = req.body.review_note || req.body.reviewNote || 'Hồ sơ pháp lý và chứng từ IPFS hợp lệ.';
+    const rawReviewNote = String(req.body.review_note ?? req.body.reviewNote ?? '').trim();
 
     const asset = await prisma.asset.findUnique({
       where: { id: assetId },
@@ -146,23 +152,6 @@ router.post('/admin/tokenization/approve', async (req, res) => {
       });
     }
 
-    if (decision === 'REJECT') {
-      await prisma.asset.update({
-        where: { id: asset.id },
-        data: { tokenizationStatus: 'REJECTED' },
-      });
-      await prisma.tokenizationRequest.updateMany({
-        where: { assetId: asset.id, requestStatus: 'pending' },
-        data: {
-          requestStatus: 'rejected',
-          reviewedBy: req.user.id,
-          reviewNote,
-          reviewedAt: new Date(),
-        },
-      });
-      return res.json({ success: true, message: 'Đã từ chối yêu cầu token hóa phương tiện.' });
-    }
-
     if (asset.tokenizationStatus === 'TOKENIZED' && asset.tokens.length > 0) {
       return res.status(409).json({
         success: false,
@@ -170,6 +159,72 @@ router.post('/admin/tokenization/approve', async (req, res) => {
         message: 'Phương tiện này đã được phát hành token trên chuỗi khối.',
       });
     }
+
+    if (decision === 'REJECT') {
+      if (!rawReviewNote) {
+        return res.status(400).json({
+          success: false,
+          code: 'REJECTION_REASON_REQUIRED',
+          message: 'Vui lòng nhập lý do từ chối hồ sơ phương tiện.',
+        });
+      }
+
+      await prisma.$transaction(async (tx) => {
+        await tx.asset.update({
+          where: { id: asset.id },
+          data: { tokenizationStatus: 'REJECTED' },
+        });
+        const updated = await tx.tokenizationRequest.updateMany({
+          where: { assetId: asset.id, requestStatus: 'pending' },
+          data: {
+            requestStatus: 'rejected',
+            reviewedBy: req.user.id,
+            reviewNote: rawReviewNote,
+            reviewedAt: new Date(),
+          },
+        });
+        if (updated.count === 0) {
+          await tx.tokenizationRequest.create({
+            data: {
+              assetId: asset.id,
+              requestedBy: asset.ownerId,
+              reviewedBy: req.user.id,
+              requestStatus: 'rejected',
+              proposedSupply: Math.max(100, Math.round(asset.estimatedValue / 10)),
+              unitPrice: 10,
+              reviewNote: rawReviewNote,
+              reviewedAt: new Date(),
+            },
+          });
+        }
+        await tx.auditLog.create({
+          data: {
+            actorId: req.user.id,
+            action: 'REJECT_TOKENIZATION_REQUEST',
+            entityType: 'asset',
+            entityId: asset.id,
+            newValue: JSON.stringify({
+              assetCode: asset.assetCode,
+              status: 'REJECTED',
+              reviewNote: rawReviewNote,
+            }),
+          },
+        });
+      });
+
+      return res.json({
+        success: true,
+        message: 'Đã từ chối yêu cầu token hóa phương tiện và gửi lý do tới chủ tài sản.',
+        data: {
+          asset_id: asset.id,
+          asset_code: asset.assetCode,
+          status: 'REJECTED',
+          review_note: rawReviewNote,
+        },
+      });
+    }
+
+    const reviewNote = rawReviewNote || 'Hồ sơ pháp lý và chứng từ IPFS hợp lệ.';
 
     const unitPrice = Number(req.body.unit_price ?? req.body.unitPrice ?? 10);
     const totalShares = Math.max(

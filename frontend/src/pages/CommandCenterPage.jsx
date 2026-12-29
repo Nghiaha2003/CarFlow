@@ -575,11 +575,21 @@ export default function CommandCenterPage() {
                         {a.vehicleName}
                       </div>
                       <div className="text-[10px] font-semibold text-slate-600">{a.assetCode}</div>
+                      {a.status === 'REJECTED' && a.rejectionReason && (
+                        <div
+                          className="text-[11px] font-semibold text-rose-700 truncate mt-0.5"
+                          title={a.rejectionReason}
+                        >
+                          {lang === 'vi' ? 'Lý do' : 'Reason'}: {a.rejectionReason}
+                        </div>
+                      )}
                     </div>
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                         a.status === 'TOKENIZED'
                           ? 'bg-teal-100 text-teal-900'
+                          : a.status === 'REJECTED'
+                          ? 'bg-rose-100 text-rose-900'
                           : 'bg-amber-100 text-amber-900'
                       }`}
                     >

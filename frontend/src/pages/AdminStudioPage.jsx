@@ -110,8 +110,20 @@ export default function AdminStudioPage() {
 
   if (!user || user.role !== 'ADMIN') return null;
 
-  const handleApproveTokenization = async (asset, decision = 'APPROVE') => {
+  const handleApproveTokenization = async (asset, decision = 'APPROVE', customReviewNote = '') => {
     setFeedback(null);
+    const trimmedNote = String(customReviewNote || '').trim();
+    if (decision === 'REJECT' && !trimmedNote) {
+      setFeedback({
+        type: 'error',
+        text:
+          lang === 'vi'
+            ? 'Vui lòng nhập lý do từ chối hồ sơ phương tiện.'
+            : 'Please enter a rejection reason before rejecting.',
+      });
+      return false;
+    }
+
     setBusyId(asset.id);
     try {
       const res = await apiClient('/api/v1/admin/tokenization/approve', {
@@ -123,8 +135,9 @@ export default function AdminStudioPage() {
           unit_price: 10,
           review_note:
             decision === 'APPROVE'
-              ? 'Đã kiểm duyệt hồ sơ pháp lý IPFS và kích hoạt phát hành ERC-3643 + ERC-4626.'
-              : 'Hồ sơ chưa đạt yêu cầu pháp lý.',
+              ? trimmedNote ||
+                'Đã kiểm duyệt hồ sơ pháp lý IPFS và kích hoạt phát hành ERC-3643 + ERC-4626.'
+              : trimmedNote,
         }),
       });
       setFeedback({
@@ -132,11 +145,13 @@ export default function AdminStudioPage() {
         text:
           decision === 'APPROVE'
             ? `${res.message} · ShareToken: ${res.data.share_token_address.slice(0, 10)}... · Vault: ${res.data.dividend_vault_address.slice(0, 10)}... · Tx: ${res.data.mint_tx_hash.slice(0, 14)}...`
-            : res.message,
+            : `${res.message} (${lang === 'vi' ? 'Lý do' : 'Reason'}: ${trimmedNote})`,
       });
       await loadOverview();
+      return true;
     } catch (err) {
       setFeedback({ type: 'error', text: err.message });
+      return false;
     } finally {
       setBusyId(null);
     }
@@ -203,6 +218,7 @@ export default function AdminStudioPage() {
   };
 
   const pendingAssets = overview?.assets?.filter((a) => a.tokenizationStatus === 'PENDING_REVIEW') || [];
+  const rejectedAssets = overview?.assets?.filter((a) => a.tokenizationStatus === 'REJECTED') || [];
   const tokenizedAssets = overview?.assets?.filter((a) => a.tokenizationStatus === 'TOKENIZED') || [];
   const operators = overview?.users?.filter((u) => u.role === 'OPERATOR') || [];
 
@@ -269,6 +285,7 @@ export default function AdminStudioPage() {
         <OnboardingTab
           lang={lang}
           pendingAssets={pendingAssets}
+          rejectedAssets={rejectedAssets}
           tokenizedAssets={tokenizedAssets}
           coreContracts={overview?.coreContracts}
           busyId={busyId}

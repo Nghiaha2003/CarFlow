@@ -36,6 +36,12 @@ router.get('/analytics/command-center', async (req, res) => {
           utilizationRate: true,
           tokenizationStatus: true,
           createdAt: true,
+          tokenizationRequests: {
+            where: { requestStatus: 'rejected' },
+            orderBy: { reviewedAt: 'desc' },
+            take: 1,
+            select: { reviewNote: true, reviewedAt: true },
+          },
         },
         orderBy: { createdAt: 'desc' },
       }),
@@ -172,6 +178,10 @@ router.get('/analytics/command-center', async (req, res) => {
         vehicleName: a.vehicleName,
         status: a.tokenizationStatus,
         valuation: a.estimatedValue,
+        rejectionReason:
+          a.tokenizationStatus === 'REJECTED'
+            ? a.tokenizationRequests?.[0]?.reviewNote || null
+            : null,
       })),
       recentActivity:
         callerRole === 'OPERATOR'

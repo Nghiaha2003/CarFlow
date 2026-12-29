@@ -167,6 +167,49 @@ export default function AssetDetailPage() {
                 <p className="text-sm text-slate-600 leading-relaxed">{asset.description}</p>
               )}
 
+              {asset.tokenizationStatus === 'REJECTED' && (() => {
+                const latestRejected =
+                  asset.tokenizationRequests?.find((r) => r.requestStatus === 'rejected') ||
+                  asset.tokenizationRequests?.[0];
+                return (
+                  <div
+                    role="alert"
+                    className="rounded-2xl bg-rose-50 border border-rose-200 p-4 space-y-1.5 text-xs text-rose-900"
+                  >
+                    <div className="font-extrabold text-rose-800 flex items-center gap-1.5">
+                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" aria-hidden="true" />
+                      <span>
+                        {lang === 'vi'
+                          ? 'Lý do từ chối từ Quản trị viên'
+                          : 'Rejection Reason from Administrator'}
+                      </span>
+                    </div>
+                    <p className="text-sm font-semibold text-rose-950">
+                      {latestRejected?.reviewNote ||
+                        (lang === 'vi'
+                          ? 'Chưa ghi nhận chi tiết lý do từ chối.'
+                          : 'No detailed rejection reason provided.')}
+                    </p>
+                    <div className="text-[11px] text-rose-800/90 flex flex-wrap items-center gap-2">
+                      {latestRejected?.reviewer?.fullName && (
+                        <span>
+                          {lang === 'vi' ? 'Người duyệt' : 'Reviewed by'}:{' '}
+                          <strong>{latestRejected.reviewer.fullName}</strong>
+                        </span>
+                      )}
+                      {latestRejected?.reviewedAt && (
+                        <span>
+                          ·{' '}
+                          {new Date(latestRejected.reviewedAt).toLocaleString(
+                            lang === 'vi' ? 'vi-VN' : 'en-US'
+                          )}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* On-chain Registry Verification Box */}
               <div className="rounded-2xl bg-navy-900 text-white p-5 space-y-2.5">
                 <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-teal-400">
@@ -193,8 +236,16 @@ export default function AssetDetailPage() {
                     )}
                   </div>
                 ) : (
-                  <p className="text-xs text-amber-300">
-                    {lang === 'vi'
+                  <p
+                    className={`text-xs ${
+                      asset.tokenizationStatus === 'REJECTED' ? 'text-rose-300' : 'text-amber-300'
+                    }`}
+                  >
+                    {asset.tokenizationStatus === 'REJECTED'
+                      ? lang === 'vi'
+                        ? 'Hồ sơ phương tiện đã bị từ chối kiểm duyệt. Chủ tài sản cần cập nhật chứng từ tại mục "Hồ sơ Tài sản Xe" và gửi duyệt lại.'
+                        : 'This dossier was rejected. Please update proofs in Vehicle Onboarding and resubmit for review.'
+                      : lang === 'vi'
                       ? 'Phương tiện đang chờ Admin phê duyệt để triển khai hợp đồng ERC-3643 trên chuỗi khối.'
                       : 'Awaiting Admin approval to deploy ERC-3643 contracts.'}
                   </p>

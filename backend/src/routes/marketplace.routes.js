@@ -98,6 +98,11 @@ router.get('/marketplace/assets/:id', async (req, res) => {
       include: {
         owner: { select: { id: true, fullName: true, email: true } },
         documents: true,
+        tokenizationRequests: {
+          include: { reviewer: { select: { id: true, fullName: true } } },
+          orderBy: { requestedAt: 'desc' },
+          take: 5,
+        },
         tokens: {
           include: {
             holdings: {
@@ -154,6 +159,7 @@ router.get('/marketplace/assets/:id', async (req, res) => {
         uploadedAt: doc.uploadedAt,
         ...(canViewPrivate ? { fileUrl: doc.fileUrl } : {}),
       })),
+      tokenizationRequests: canViewPrivate ? rawAsset.tokenizationRequests : undefined,
       tokens: rawAsset.tokens.map((tk) => {
         const myHoldingRecord = caller.id
           ? tk.holdings.find((h) => h.investor?.id === caller.id)

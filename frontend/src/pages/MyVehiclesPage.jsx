@@ -9,6 +9,10 @@ import {
   Hash,
   ShieldAlert,
   ExternalLink,
+  RefreshCw,
+  AlertTriangle,
+  X,
+  FileText,
 } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
 import { formatVndCompact, vndToUsd } from '../lib/currency';
@@ -36,9 +40,15 @@ export default function MyVehiclesPage() {
   const [description, setDescription] = useState('');
   const [submittingAsset, setSubmittingAsset] = useState(false);
 
+  // Step 2: Mandatory Legal Documents for New Vehicle Declaration
+  const [pendingDocs, setPendingDocs] = useState([]);
+  const [newDocType, setNewDocType] = useState('registration');
+  const [docError, setDocError] = useState('');
+
   // Document Upload State (API-05)
   const [uploadingAssetId, setUploadingAssetId] = useState(null);
   const [docTypeMap, setDocTypeMap] = useState({});
+  const [resubmittingId, setResubmittingId] = useState(null);
 
   const loadAssets = useCallback(async (signal) => {
     if (!user) {
@@ -95,35 +105,103 @@ export default function MyVehiclesPage() {
     setDescription('Đội xe điện hợp đồng chuyên chở hành khách tuyến Sân bay Long Thành - Trung tâm Q.1.');
   };
 
+  const handleAddPendingFiles = (fileList) => {
+    const incoming = Array.from(fileList || []);
+    if (incoming.length === 0) return;
+    const staged = incoming.map((file, idx) => ({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${idx}`,
+      file,
+      documentType: newDocType,
+    }));
+    setPendingDocs((prev) => [...prev, ...staged]);
+    setDocError('');
+  };
+
+  const handleAddSamplePendingDoc = () => {
+    const plateLabel = licensePlate.trim().toUpperCase() || 'PENDING-PLATE';
+    const vinLabel = chassisNumber.trim().toUpperCase() || 'PENDING-VIN';
+    const payload = {
+      issuer: 'Cục Đăng kiểm / Phòng CSGT (Digital Twin Record)',
+      vehicleName: vehicleName.trim() || 'Phương tiện CarFlow RWA',
+      licensePlate: plateLabel,
+      vin: vinLabel,
+      documentType: newDocType,
+      issuedAt: new Date().toISOString(),
+    };
+    const safeName = `chung_tu_${newDocType}_${Date.now()}.json`;
+    const file = new File([JSON.stringify(payload, null, 2)], safeName, {
+      type: 'application/json',
+    });
+    setPendingDocs((prev) => [
+      ...prev,
+      {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        file,
+        documentType: newDocType,
+      },
+    ]);
+    setDocError('');
+  };
+
+  const handleRemovePendingDoc = (docId) => {
+    setPendingDocs((prev) => prev.filter((d) => d.id !== docId));
+  };
+
+  const handleUpdatePendingDocType = (docId, nextType) => {
+    setPendingDocs((prev) =>
+      prev.map((d) => (d.id === docId ? { ...d, documentType: nextType } : d))
+    );
+  };
+
   const handleCreateAsset = async (e) => {
     e.preventDefault();
     setFeedback(null);
+    if (pendingDocs.length === 0) {
+      setDocError(
+        lang === 'vi'
+          ? 'Bắt buộc tải lên ít nhất 1 chứng từ pháp lý đi kèm trước khi gửi yêu cầu Token hóa.'
+          : 'Please attach at least 1 legal document before submitting a tokenization request.'
+      );
+      return;
+    }
+
+    setDocError('');
     setSubmittingAsset(true);
     try {
+      const formData = new FormData();
+      formData.append('vehicle_name', vehicleName);
+      formData.append('vehicle_segment', vehicleSegment);
+      formData.append('manufacture_year', String(Number(manufactureYear)));
+      formData.append('location', location);
+      formData.append('license_plate', licensePlate);
+      formData.append('chassis_number', chassisNumber);
+      formData.append('engine_number', engineNumber);
+      formData.append('estimated_value', String(vndToUsd(estimatedValue)));
+      formData.append('target_apr', String(Number(targetApr)));
+      formData.append('description', description);
+      formData.append(
+        'document_types',
+        JSON.stringify(pendingDocs.map((d) => d.documentType))
+      );
+      for (const item of pendingDocs) {
+        formData.append('documents', item.file);
+      }
+
       const res = await apiClient('/api/v1/assets', {
         method: 'POST',
-        body: JSON.stringify({
-          vehicle_name: vehicleName,
-          vehicle_segment: vehicleSegment,
-          manufacture_year: Number(manufactureYear),
-          location,
-          license_plate: licensePlate,
-          chassis_number: chassisNumber,
-          engine_number: engineNumber,
-          estimated_value: vndToUsd(estimatedValue),
-          target_apr: Number(targetApr),
-          description,
-        }),
+        body: formData,
       });
       setFeedback({
         type: 'success',
-        text: `${res.message} (Mã xe: ${res.data.asset_code})`,
+        text: `${res.message} (Mã xe: ${res.data.asset_code} · ${res.data.document_count ?? pendingDocs.length} chứng từ IPFS)`,
       });
       setVehicleName('');
       setLicensePlate('');
       setChassisNumber('');
       setEngineNumber('');
       setDescription('');
+      setPendingDocs([]);
+      setDocError('');
       await loadAssets();
     } catch (err) {
       setFeedback({ type: 'error', text: err.message });
@@ -166,6 +244,25 @@ export default function MyVehiclesPage() {
       setFeedback({ type: 'error', text: err.message });
     } finally {
       setUploadingAssetId(null);
+    }
+  };
+
+  const handleResubmit = async (asset) => {
+    setFeedback(null);
+    setResubmittingId(asset.id);
+    try {
+      const res = await apiClient(`/api/v1/assets/${asset.id}/resubmit`, {
+        method: 'POST',
+        body: JSON.stringify({
+          request_note: 'Chủ tài sản đã cập nhật hồ sơ và chứng từ minh chứng, đề nghị kiểm duyệt lại.',
+        }),
+      });
+      setFeedback({ type: 'success', text: res.message });
+      await loadAssets();
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message });
+    } finally {
+      setResubmittingId(null);
     }
   };
 
@@ -230,6 +327,12 @@ export default function MyVehiclesPage() {
               >
                 {lang === 'vi' ? 'Điền mẫu nhanh' : 'Fill Sample'}
               </button>
+            </div>
+
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-teal-800 border-b border-slate-200/80 pb-1.5">
+              {lang === 'vi'
+                ? 'Bước 1: Thông tin phương tiện & định giá'
+                : 'Step 1: Vehicle Details & Valuation'}
             </div>
 
             <div>
@@ -360,19 +463,150 @@ export default function MyVehiclesPage() {
               />
             </div>
 
+            {/* Step 2: Mandatory Legal Document Upload */}
+            <div className="rounded-2xl bg-slate-50 border border-slate-200/90 p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-teal-800">
+                  {lang === 'vi'
+                    ? 'Bước 2: Kho chứng từ pháp lý IPFS (Bắt buộc *)'
+                    : 'Step 2: Legal Document Upload (Required *)'}
+                </div>
+                {pendingDocs.length > 0 && (
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">
+                    {pendingDocs.length} {lang === 'vi' ? 'tệp' : 'files'}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label={lang === 'vi' ? 'Loại chứng từ' : 'Document type'}
+                  value={newDocType}
+                  onChange={(e) => setNewDocType(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700"
+                >
+                  <option value="registration">
+                    {lang === 'vi' ? 'Cà-vẹt Đăng ký xe' : 'Registration (registration)'}
+                  </option>
+                  <option value="inspection">
+                    {lang === 'vi' ? 'Giấy Đăng kiểm' : 'Inspection (inspection)'}
+                  </option>
+                  <option value="insurance">
+                    {lang === 'vi' ? 'Bảo hiểm vật chất' : 'Insurance (insurance)'}
+                  </option>
+                </select>
+
+                <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800 transition">
+                  <UploadCloud className="w-3.5 h-3.5 text-teal-700" aria-hidden="true" />
+                  <span>{lang === 'vi' ? 'Chọn tệp tải lên' : 'Choose Files'}</span>
+                  <input
+                    type="file"
+                    multiple
+                    accept=".pdf,.png,.jpg,.jpeg,.webp,.json,.txt"
+                    className="hidden"
+                    onChange={(e) => {
+                      handleAddPendingFiles(e.target.files);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={handleAddSamplePendingDoc}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-xs font-bold text-teal-900 transition"
+                >
+                  <span>
+                    {lang === 'vi' ? '+ Tạo chứng từ số mẫu' : '+ Add Sample Proof'}
+                  </span>
+                </button>
+              </div>
+
+              {pendingDocs.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-amber-300 bg-amber-50/80 px-3 py-2.5 text-xs text-amber-900 flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>
+                    {lang === 'vi'
+                      ? 'Vui lòng đính kèm ít nhất 1 chứng từ pháp lý (Cà-vẹt, Đăng kiểm hoặc Bảo hiểm) mới được gửi yêu cầu Token hóa.'
+                      : 'Attach at least 1 legal proof (Registration, Inspection, or Insurance) before submitting for tokenization.'}
+                  </span>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {pendingDocs.map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-2.5 rounded-xl bg-white border border-slate-200/80 flex items-center justify-between gap-2 text-xs"
+                    >
+                      <div className="min-w-0 flex items-center gap-2 flex-1">
+                        <FileText className="w-4 h-4 text-teal-700 shrink-0" aria-hidden="true" />
+                        <div className="min-w-0 flex-1">
+                          <div className="font-bold text-slate-800 truncate">{item.file.name}</div>
+                          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                            <select
+                              aria-label={lang === 'vi' ? 'Loại tệp đính kèm' : 'Attached file type'}
+                              value={item.documentType}
+                              onChange={(e) => handleUpdatePendingDocType(item.id, e.target.value)}
+                              className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200"
+                            >
+                              <option value="registration">registration</option>
+                              <option value="inspection">inspection</option>
+                              <option value="insurance">insurance</option>
+                            </select>
+                            <span className="text-[10px] text-slate-600 tabular-nums">
+                              {Math.max(0.1, item.file.size / 1024).toFixed(1)} KB
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={lang === 'vi' ? `Gỡ tệp ${item.file.name}` : `Remove ${item.file.name}`}
+                        onClick={() => handleRemovePendingDoc(item.id)}
+                        className="min-w-[30px] min-h-[30px] rounded-lg hover:bg-rose-50 text-slate-500 hover:text-rose-700 flex items-center justify-center shrink-0 transition"
+                      >
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))}
+                  <p className="text-[11px] font-semibold text-emerald-800 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+                    <span>
+                      {lang === 'vi'
+                        ? `Đã đính kèm ${pendingDocs.length} chứng từ — Sẵn sàng gửi duyệt Token hóa.`
+                        : `${pendingDocs.length} document(s) attached — Ready to submit for review.`}
+                    </span>
+                  </p>
+                </div>
+              )}
+
+              {docError && (
+                <p role="alert" className="text-xs font-semibold text-rose-700">
+                  {docError}
+                </p>
+              )}
+            </div>
+
             <button
               type="submit"
-              disabled={submittingAsset}
-              className="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-50 text-white text-xs font-extrabold uppercase tracking-wider transition"
+              disabled={submittingAsset || pendingDocs.length === 0}
+              className="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-extrabold uppercase tracking-wider transition"
             >
               {submittingAsset
                 ? lang === 'vi'
-                  ? 'Đang khởi tạo hồ sơ...'
-                  : 'Submitting...'
+                  ? 'Đang khởi tạo hồ sơ & băm IPFS...'
+                  : 'Submitting & hashing IPFS...'
                 : lang === 'vi'
                 ? 'Khai báo Xe & Gửi Yêu cầu Token hóa'
                 : 'Register Vehicle & Request Tokenization'}
             </button>
+            {pendingDocs.length === 0 && (
+              <p className="text-[11px] text-center text-slate-600">
+                {lang === 'vi'
+                  ? 'Nút gửi sẽ được mở khóa sau khi hoàn tất Bước 2 (đính kèm ít nhất 1 chứng từ).'
+                  : 'Submit unlocks once Step 2 has at least 1 attached legal document.'}
+              </p>
+            )}
           </form>
         )}
 
@@ -417,7 +651,19 @@ export default function MyVehiclesPage() {
                             : 'bg-rose-100 text-rose-800'
                         }`}
                       >
-                        {asset.tokenizationStatus}
+                        {asset.tokenizationStatus === 'TOKENIZED'
+                          ? lang === 'vi'
+                            ? 'ĐÃ TOKEN HÓA'
+                            : 'TOKENIZED'
+                          : asset.tokenizationStatus === 'PENDING_REVIEW'
+                          ? lang === 'vi'
+                            ? 'CHỜ DUYỆT'
+                            : 'PENDING_REVIEW'
+                          : asset.tokenizationStatus === 'REJECTED'
+                          ? lang === 'vi'
+                            ? 'BỊ TỪ CHỐI'
+                            : 'REJECTED'
+                          : asset.tokenizationStatus}
                       </span>
                       <span className="text-xs font-mono text-slate-500">
                         {asset.licensePlate} · VIN: {asset.chassisNumber}
@@ -437,6 +683,79 @@ export default function MyVehiclesPage() {
                     </div>
                   </div>
                 </div>
+
+                {asset.tokenizationStatus === 'REJECTED' && (() => {
+                  const latestRejected =
+                    asset.tokenizationRequests?.find((r) => r.requestStatus === 'rejected') ||
+                    asset.tokenizationRequests?.[0];
+                  return (
+                    <div
+                      role="alert"
+                      className="rounded-2xl bg-rose-50 border border-rose-200 p-4 space-y-2.5 text-xs text-rose-900"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="font-extrabold flex items-center gap-1.5 text-rose-800">
+                          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" aria-hidden="true" />
+                          <span>
+                            {lang === 'vi'
+                              ? 'Hồ sơ bị từ chối — Cần cập nhật lại'
+                              : 'Application Rejected — Update Required'}
+                          </span>
+                        </div>
+                        {canManageAssets && (
+                          <button
+                            type="button"
+                            disabled={resubmittingId === asset.id}
+                            onClick={() => handleResubmit(asset)}
+                            className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold transition"
+                          >
+                            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>
+                              {resubmittingId === asset.id
+                                ? lang === 'vi'
+                                  ? 'Đang gửi...'
+                                  : 'Submitting...'
+                                : lang === 'vi'
+                                ? 'Gửi duyệt lại'
+                                : 'Resubmit for Review'}
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                      <div className="p-3 rounded-xl bg-white border border-rose-200/80 text-sm font-semibold text-rose-900">
+                        <span className="text-xs font-bold uppercase text-rose-700 mr-1.5">
+                          {lang === 'vi' ? 'Lý do từ chối:' : 'Rejection reason:'}
+                        </span>
+                        {latestRejected?.reviewNote ||
+                          (lang === 'vi'
+                            ? 'Quản trị viên chưa ghi nhận chi tiết lý do.'
+                            : 'No detailed rejection reason provided.')}
+                      </div>
+                      <div className="text-[11px] text-rose-800/90 flex flex-wrap items-center gap-2">
+                        {latestRejected?.reviewer?.fullName && (
+                          <span>
+                            {lang === 'vi' ? 'Người duyệt' : 'Reviewed by'}:{' '}
+                            <strong>{latestRejected.reviewer.fullName}</strong>
+                          </span>
+                        )}
+                        {latestRejected?.reviewedAt && (
+                          <span>
+                            ·{' '}
+                            {new Date(latestRejected.reviewedAt).toLocaleString(
+                              lang === 'vi' ? 'vi-VN' : 'en-US'
+                            )}
+                          </span>
+                        )}
+                        <span>
+                          ·{' '}
+                          {lang === 'vi'
+                            ? 'Vui lòng bổ sung chứng từ IPFS bên dưới rồi bấm "Gửi duyệt lại".'
+                            : 'Upload updated IPFS documents below, then click "Resubmit for Review".'}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Uploaded IPFS Documents */}
                 <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-2.5">
