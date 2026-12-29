@@ -162,7 +162,7 @@ export default function ProgressPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold tracking-wider text-slate-400 uppercase">
+            <span className="text-xs font-bold tracking-wider text-slate-600 uppercase">
               {lang === 'vi' ? 'CƠ SỞ DỮ LIỆU OFF-CHAIN' : 'OFF-CHAIN DATABASE'}
             </span>
             <Database className="w-4 h-4 text-emerald-600" />
@@ -178,7 +178,7 @@ export default function ProgressPage() {
 
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold tracking-wider text-slate-400 uppercase">
+            <span className="text-xs font-bold tracking-wider text-slate-600 uppercase">
               {lang === 'vi' ? 'KHO MÃ NGUỒN GITHUB' : 'GIT & GITHUB REPOSITORY'}
             </span>
             <GitBranch className="w-4 h-4 text-brand-blue" />
@@ -198,7 +198,7 @@ export default function ProgressPage() {
 
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold tracking-wider text-slate-400 uppercase">
+            <span className="text-xs font-bold tracking-wider text-slate-600 uppercase">
               {lang === 'vi' ? 'MẠNG BLOCKCHAIN EVM' : 'EVM BLOCKCHAIN NODE'}
             </span>
             <Cpu className="w-4 h-4 text-amber-500" />
@@ -342,7 +342,7 @@ export default function ProgressPage() {
                 className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between"
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">{tb.ref}</span>
+                  <span className="text-[10px] font-bold text-slate-600 uppercase">{tb.ref}</span>
                   <span className="text-xs font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 tabular-nums">
                     {tb.count}
                   </span>
@@ -384,7 +384,7 @@ export default function ProgressPage() {
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-slate-800 truncate">{c.subject}</p>
-                      <p className="text-[11px] text-slate-400 mt-0.5">{c.relativeTime}</p>
+                      <p className="text-[11px] text-slate-600 mt-0.5">{c.relativeTime}</p>
                     </div>
                     <code className="text-[11px] font-bold px-2 py-0.5 rounded bg-navy-900 text-teal-300 shrink-0">
                       {c.hash}

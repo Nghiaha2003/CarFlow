@@ -154,9 +154,11 @@ export default function AssetDetailPage() {
                   </p>
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] font-bold uppercase text-slate-400">TARGET YIELD</div>
-                  <div className="text-2xl font-extrabold text-teal-600 tabular-nums">
-                    {asset.targetApr}% APR
+                  <div className="text-[10px] font-bold uppercase text-slate-600">
+                    {lang === 'vi' ? 'LỢI TỨC MỤC TIÊU' : 'TARGET YIELD'}
+                  </div>
+                  <div className="text-2xl font-extrabold text-teal-700 tabular-nums">
+                    {asset.targetApr}% {lang === 'vi' ? 'APR/năm' : 'APR'}
                   </div>
                 </div>
               </div>

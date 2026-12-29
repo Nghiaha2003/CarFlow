@@ -206,7 +206,7 @@ export default function ReportsAuditPage() {
 
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="border-b border-slate-200 text-slate-400 uppercase tracking-wider">
+            <tr className="border-b border-slate-200 text-slate-600 uppercase tracking-wider">
               <th className="py-3 pr-4">{lang === 'vi' ? 'Mã Xe' : 'Asset'}</th>
               <th className="py-3 pr-4">VIN (Off-chain / On-chain)</th>
               <th className="py-3 pr-4">{lang === 'vi' ? 'Tổng Cung ERC-3643' : 'Total Supply'}</th>

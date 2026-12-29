@@ -64,12 +64,11 @@ export default function Layout({ children }) {
   };
 
   const navItems = [
-    { to: '/progress', icon: Activity, label: t.progressTracker, badge: 'LIVE', roles: ['ADMIN'] },
+    { to: '/progress', icon: Activity, label: t.progressTracker, roles: ['ADMIN'] },
     {
       to: '/account',
       icon: UserCheck,
       label: lang === 'vi' ? 'Tài khoản & KYC' : 'Account & KYC',
-      badge: 'M1',
       roles: ['ADMIN', 'OWNER', 'INVESTOR', 'OPERATOR'],
     },
     {
@@ -83,7 +82,6 @@ export default function Layout({ children }) {
       to: '/marketplace',
       icon: Car,
       label: t.marketplace,
-      badge: 'DB',
       public: true,
       roles: ['ADMIN', 'OWNER', 'INVESTOR', 'OPERATOR'],
     },

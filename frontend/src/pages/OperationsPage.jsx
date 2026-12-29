@@ -323,7 +323,7 @@ export default function OperationsPage() {
 
                   <div className="grid grid-cols-3 gap-2 text-xs pt-1">
                     <div className="p-2 rounded-xl bg-white border border-slate-200/70 flex items-center gap-1.5">
-                      <Gauge className="w-3.5 h-3.5 text-slate-400" />
+                      <Gauge className="w-3.5 h-3.5 text-slate-600" />
                       <span className="font-bold tabular-nums">{rec.mileage} km</span>
                     </div>
                     <div className="p-2 rounded-xl bg-white border border-slate-200/70">

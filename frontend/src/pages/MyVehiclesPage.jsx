@@ -386,7 +386,7 @@ export default function MyVehiclesPage() {
             </div>
           ) : assets.length === 0 ? (
             <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center">
-              <FileCheck2 className="w-9 h-9 text-slate-400 mx-auto mb-2" />
+              <FileCheck2 className="w-9 h-9 text-slate-600 mx-auto mb-2" />
               <p className="text-sm font-bold text-slate-800">
                 {lang === 'vi' ? 'Chưa có phương tiện nào thuộc tài khoản này' : 'No vehicles declared yet'}
               </p>
@@ -469,7 +469,7 @@ export default function MyVehiclesPage() {
                             <span className="truncate">{doc.fileName}</span>
                           </div>
                           <div className="text-[11px] text-slate-500 font-mono truncate mt-1 flex items-center gap-1">
-                            <Hash className="w-3 h-3 text-slate-400 shrink-0" />
+                            <Hash className="w-3 h-3 text-slate-600 shrink-0" />
                             <span>CID: {doc.ipfsCid}</span>
                           </div>
                         </div>

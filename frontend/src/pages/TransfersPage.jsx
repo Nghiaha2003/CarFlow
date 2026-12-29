@@ -123,8 +123,8 @@ export default function TransfersPage() {
 
         <form onSubmit={handleTransfer} className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
           <div>
-            <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-              Token Phương tiện
+            <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+              {lang === 'vi' ? 'Token Phương tiện' : 'Vehicle Token'}
             </label>
             <select
               value={assetTokenId}
@@ -139,21 +139,21 @@ export default function TransfersPage() {
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-              Email hoặc Địa chỉ Ví Người nhận
+            <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+              {lang === 'vi' ? 'Email hoặc Địa chỉ Ví Người nhận' : 'Recipient Email or Wallet'}
             </label>
             <input
               type="text"
               required
               value={recipient}
               onChange={(e) => setRecipient(e.target.value)}
-              placeholder="email hoặc 0x..."
+              placeholder={lang === 'vi' ? 'email hoặc 0x...' : 'email or 0x...'}
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-              Số lượng Cổ phần
+            <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+              {lang === 'vi' ? 'Số lượng Cổ phần' : 'Share Quantity'}
             </label>
             <input
               type="number"
@@ -170,7 +170,15 @@ export default function TransfersPage() {
             className="py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-1.5"
           >
             <ShieldCheck className="w-4 h-4" />
-            <span>{busy ? 'Đang kiểm tra KYC...' : 'Chuyển nhượng ERC-3643'}</span>
+            <span>
+              {busy
+                ? lang === 'vi'
+                  ? 'Đang kiểm tra KYC...'
+                  : 'Verifying KYC...'
+                : lang === 'vi'
+                ? 'Chuyển nhượng ERC-3643'
+                : 'Transfer ERC-3643'}
+            </span>
           </button>
         </form>
       </div>
@@ -178,7 +186,7 @@ export default function TransfersPage() {
 
       {/* Transactions Ledger Table */}
       <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm overflow-x-auto">
-        <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-4">
+        <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-600 mb-4">
           {lang === 'vi'
             ? `Sổ cái Giao dịch Token (${txs.length} giao dịch)`
             : `Blockchain Token Transaction History (${txs.length})`}
@@ -188,13 +196,13 @@ export default function TransfersPage() {
         ) : (
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-400 uppercase tracking-wider">
-                <th className="py-3 pr-4">Loại</th>
-                <th className="py-3 pr-4">Phương tiện</th>
-                <th className="py-3 pr-4">Từ → Đến</th>
-                <th className="py-3 pr-4">Số lượng</th>
-                <th className="py-3 pr-4">Giá trị</th>
-                <th className="py-3">Mã Giao dịch Blockchain (tx_hash)</th>
+              <tr className="border-b border-slate-200 text-slate-600 uppercase tracking-wider">
+                <th className="py-3 pr-4">{lang === 'vi' ? 'Loại' : 'Type'}</th>
+                <th className="py-3 pr-4">{lang === 'vi' ? 'Phương tiện' : 'Vehicle'}</th>
+                <th className="py-3 pr-4">{lang === 'vi' ? 'Từ → Đến' : 'From → To'}</th>
+                <th className="py-3 pr-4">{lang === 'vi' ? 'Số lượng' : 'Shares'}</th>
+                <th className="py-3 pr-4">{lang === 'vi' ? 'Giá trị' : 'Value'}</th>
+                <th className="py-3">{lang === 'vi' ? 'Mã Giao dịch Blockchain (tx_hash)' : 'Transaction Hash'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
