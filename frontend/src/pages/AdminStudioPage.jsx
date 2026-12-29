@@ -372,8 +372,8 @@ export default function AdminStudioPage() {
                       {busyId === asset.id
                         ? 'Deploying ERC-3643 + ERC-4626 Contracts on EVM...'
                         : lang === 'vi'
-                        ? '⚡ Phê duyệt & Đúc Hợp đồng ERC-3643 + ERC-4626 On-chain (API-06)'
-                        : '⚡ Approve & Deploy ERC-3643 + ERC-4626 On-Chain (API-06)'}
+                        ? 'Phê duyệt & Đúc Hợp đồng ERC-3643 + ERC-4626 On-chain'
+                        : 'Approve & Deploy ERC-3643 + ERC-4626 On-Chain'}
                     </button>
                     <button
                       type="button"

@@ -521,8 +521,8 @@ export default function MyVehiclesPage() {
                           {uploadingAssetId === asset.id
                             ? 'Đang băm IPFS...'
                             : lang === 'vi'
-                            ? '+ Ký số & Băm Chứng từ Mẫu (API-05)'
-                            : '+ Hash Digital Proof (API-05)'}
+                            ? '+ Ký số & Băm Chứng từ Mẫu'
+                            : '+ Hash Digital Proof'}
                         </span>
                       </button>
                     </div>

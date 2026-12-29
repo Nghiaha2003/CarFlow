@@ -231,7 +231,7 @@ export default function InvestmentsPage() {
                     </div>
                     <Link
                       to="/marketplace"
-                      className="inline-flex items-center justify-center gap-1.5 w-full min-h-[44px] sm:min-h-[38px] py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold uppercase tracking-wider transition"
+                      className="inline-flex items-center justify-center gap-1.5 w-full min-h-[44px] sm:min-h-[38px] py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-extrabold uppercase tracking-wide whitespace-nowrap transition"
                     >
                       <span>{c.openPool}</span>
                       <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -336,7 +336,7 @@ export default function InvestmentsPage() {
             </div>
             <div className="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
               <span className="text-emerald-900 font-bold">{c.claimableRewards}</span>
-              <strong className="text-emerald-800 font-extrabold text-sm tabular-nums">
+              <strong className="text-emerald-800 font-extrabold text-sm tabular-nums whitespace-nowrap shrink-0">
                 {formatVnd(summary.totalClaimableUsd)}
               </strong>
             </div>

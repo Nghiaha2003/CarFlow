@@ -387,8 +387,8 @@ export default function AssetDetailPage() {
                     {investing
                       ? 'Executing ERC-3643 Transfer on EVM...'
                       : lang === 'vi'
-                      ? 'Xác nhận Đầu tư Cổ phần On-chain (API-08)'
-                      : 'Confirm On-Chain Share Purchase (API-08)'}
+                      ? 'Xác nhận Đầu tư Cổ phần On-chain'
+                      : 'Confirm On-Chain Share Purchase'}
                   </span>
                 </button>
               </form>
