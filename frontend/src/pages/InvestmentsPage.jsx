@@ -9,6 +9,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
+import { formatVnd, formatVndCompact } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -158,7 +159,7 @@ export default function InvestmentsPage() {
                       <div>
                         <div className="text-[10px] font-bold text-slate-400 uppercase">LIQUIDITY</div>
                         <div className="text-base font-extrabold text-slate-900 tabular-nums">
-                          ${p.liquidity.toLocaleString()}
+                          {formatVndCompact(p.liquidity, lang)}
                         </div>
                       </div>
                       <div className="text-right">
@@ -224,15 +225,15 @@ export default function InvestmentsPage() {
 
                     <div className="flex items-center gap-5 shrink-0">
                       <div className="text-right">
-                        <div className="text-[10px] font-bold uppercase text-slate-400">INVESTED</div>
+                        <div className="text-[10px] font-bold uppercase text-slate-600">INVESTED</div>
                         <div className="text-sm font-extrabold text-slate-900 tabular-nums">
-                          ${pos.investedUsd.toLocaleString()}
+                          {formatVnd(pos.investedUsd)}
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-[10px] font-bold uppercase text-teal-600">CLAIMABLE</div>
-                        <div className="text-sm font-extrabold text-teal-700 tabular-nums">
-                          +${pos.claimableUsd.toFixed(2)}
+                        <div className="text-[10px] font-bold uppercase text-teal-700">CLAIMABLE</div>
+                        <div className="text-sm font-extrabold text-teal-800 tabular-nums">
+                          +{formatVnd(pos.claimableUsd)}
                         </div>
                       </div>
                     </div>
@@ -254,31 +255,31 @@ export default function InvestmentsPage() {
             <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
               TOTAL INVESTED
             </div>
-            <div className="text-4xl font-black text-slate-900 mt-1 tabular-nums">
-              ${summary.totalInvestedUsd.toLocaleString()}
+            <div className="text-3xl font-black text-slate-900 mt-1 tabular-nums">
+              {formatVndCompact(summary.totalInvestedUsd, lang)}
             </div>
-            <div className="text-xs font-bold text-teal-600 mt-1.5 tabular-nums">
-              ↗ +${(summary.totalClaimedUsd + summary.totalClaimableUsd).toFixed(2)} Total Yield
+            <div className="text-xs font-bold text-teal-700 mt-1.5 tabular-nums">
+              ↗ +{formatVnd(summary.totalClaimedUsd + summary.totalClaimableUsd)} {lang === 'vi' ? 'Tổng cổ tức' : 'Total Yield'}
             </div>
           </div>
 
           <div className="space-y-2.5 text-xs">
             <div className="px-4 py-3 rounded-xl bg-slate-50 flex items-center justify-between">
-              <span className="text-slate-500 font-medium">Claimed earnings</span>
+              <span className="text-slate-600 font-medium">{lang === 'vi' ? 'Đã rút' : 'Claimed earnings'}</span>
               <strong className="text-slate-900 font-extrabold tabular-nums">
-                ${summary.totalClaimedUsd.toFixed(2)}
+                {formatVnd(summary.totalClaimedUsd)}
               </strong>
             </div>
             <div className="px-4 py-3 rounded-xl bg-slate-50 flex items-center justify-between">
-              <span className="text-slate-500 font-medium">Active positions</span>
+              <span className="text-slate-600 font-medium">{lang === 'vi' ? 'Xe đang nắm giữ' : 'Active positions'}</span>
               <strong className="text-slate-900 font-extrabold tabular-nums">
-                {summary.activePositions} vehicles
+                {summary.activePositions} {lang === 'vi' ? 'xe' : 'vehicles'}
               </strong>
             </div>
             <div className="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
-              <span className="text-emerald-800 font-bold">Claimable rewards (ERC-4626)</span>
-              <strong className="text-emerald-700 font-extrabold text-sm tabular-nums">
-                ${summary.totalClaimableUsd.toFixed(2)}
+              <span className="text-emerald-900 font-bold">{lang === 'vi' ? 'Cổ tức chờ rút (ERC-4626)' : 'Claimable rewards (ERC-4626)'}</span>
+              <strong className="text-emerald-800 font-extrabold text-sm tabular-nums">
+                {formatVnd(summary.totalClaimableUsd)}
               </strong>
             </div>
           </div>

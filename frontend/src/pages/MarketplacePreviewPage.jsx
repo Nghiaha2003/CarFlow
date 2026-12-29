@@ -11,6 +11,7 @@ import {
   Car,
 } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
+import { formatVnd, formatVndCompact } from '../lib/currency';
 import { useLanguage } from '../context/LanguageContext';
 
 const SEGMENTS = ['ALL', 'EV', 'Luxury', 'Logistics', 'Commercial'];
@@ -42,7 +43,7 @@ const COPY = {
     utilization: 'KHAI THÁC',
     investors: 'NHÀ ĐẦU TƯ',
     sharesRemaining: (avail, price) =>
-      `Còn ${avail.toLocaleString()} CP · $${price}/CP`,
+      `Còn ${avail.toLocaleString()} CP · ${formatVnd(price)}/CP`,
     soldOut: 'Đã bán hết cổ phần',
     cta: 'XEM CHI TIẾT & MUA CỔ PHẦN',
     ctaAria: (name) => `Xem chi tiết và mua cổ phần xe ${name}`,
@@ -78,7 +79,7 @@ const COPY = {
     utilization: 'UTILIZATION',
     investors: 'INVESTORS',
     sharesRemaining: (avail, price) =>
-      `${avail.toLocaleString()} left · $${price}/share`,
+      `${avail.toLocaleString()} left · ${formatVnd(price)}/share`,
     soldOut: 'Fully subscribed',
     cta: 'VIEW DETAILS & INVEST',
     ctaAria: (name) => `View details and invest in ${name}`,
@@ -350,7 +351,7 @@ export default function MarketplacePreviewPage() {
                           {c.valuation}
                         </div>
                         <div className="text-sm font-extrabold text-slate-900 tabular-nums">
-                          ${asset.estimatedValue.toLocaleString()}
+                          {formatVndCompact(asset.estimatedValue, lang)}
                         </div>
                       </div>
                     </div>

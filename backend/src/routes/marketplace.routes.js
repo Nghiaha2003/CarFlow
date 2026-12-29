@@ -159,9 +159,10 @@ router.get('/marketplace/assets/:id', async (req, res) => {
         return {
           ...tk,
           investorCount: tk.holdings.length,
-          myHolding: myHoldingRecord
-            ? { tokenBalance: myHoldingRecord.tokenBalance, claimedYield: myHoldingRecord.claimedYield }
-            : null,
+          myHolding:
+            myHoldingRecord && myHoldingRecord.tokenBalance > 0
+              ? { tokenBalance: myHoldingRecord.tokenBalance, claimedYield: myHoldingRecord.claimedYield }
+              : null,
           holdings: isAdmin
             ? tk.holdings
             : tk.holdings.map((h) => ({

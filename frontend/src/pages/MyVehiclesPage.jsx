@@ -11,6 +11,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
+import { formatVndCompact } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -310,8 +311,8 @@ export default function MyVehiclesPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-                  {lang === 'vi' ? 'Định giá tài sản (USD) *' : 'Valuation (USD) *'}
+                <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                  {lang === 'vi' ? 'Định giá tài sản (USD gốc) *' : 'Valuation (USD base) *'}
                 </label>
                 <input
                   type="number"
@@ -321,6 +322,9 @@ export default function MyVehiclesPage() {
                   onChange={(e) => setEstimatedValue(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold tabular-nums"
                 />
+                <span className="block text-[10px] text-slate-600 mt-1 tabular-nums">
+                  ≈ {formatVndCompact(estimatedValue, lang)} (1 USD = 25.000 ₫)
+                </span>
               </div>
               <div>
                 <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
@@ -417,9 +421,11 @@ export default function MyVehiclesPage() {
                   </div>
 
                   <div className="text-left sm:text-right shrink-0">
-                    <div className="text-[10px] font-bold uppercase text-slate-400">VALUATION</div>
+                    <div className="text-[10px] font-bold uppercase text-slate-600">
+                      {lang === 'vi' ? 'ĐỊNH GIÁ' : 'VALUATION'}
+                    </div>
                     <div className="text-lg font-extrabold text-slate-900 tabular-nums">
-                      ${asset.estimatedValue.toLocaleString()}
+                      {formatVndCompact(asset.estimatedValue, lang)}
                     </div>
                   </div>
                 </div>

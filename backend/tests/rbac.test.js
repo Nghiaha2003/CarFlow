@@ -132,6 +132,12 @@ try {
   assert.equal(pubDetail.canViewPrivate, false);
   assert.equal(pubDetail.asset.owner.email, undefined);
   assert.ok(pubDetail.asset.chassisNumber.startsWith('***'));
+  for (const tk of pubDetail.asset.tokens) {
+    assert.equal(tk.myHolding, null, 'Guest must have myHolding=null');
+    for (const h of tk.holdings) {
+      assert.equal(h.investor.id, undefined, 'Guest must not see other investors IDs');
+    }
+  }
   for (const d of pubDetail.asset.documents) {
     assert.equal(d.fileUrl, undefined, 'Internal document fileUrl must be hidden for guests');
   }

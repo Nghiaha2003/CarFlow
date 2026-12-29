@@ -9,6 +9,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
+import { formatVnd, formatVndCompact } from '../lib/currency';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 
@@ -127,9 +128,9 @@ const COPY = {
   },
 };
 
-function formatMetricValue(metric, val) {
+function formatMetricValue(metric, val, lang = 'vi') {
   if (val == null) return '-';
-  if (metric === 'revenue') return `$${Number(val).toLocaleString()}`;
+  if (metric === 'revenue') return formatVndCompact(val, lang);
   return `${val}%`;
 }
 
@@ -208,7 +209,7 @@ export default function CommandCenterPage() {
 
   const width = 640;
   const height = 240;
-  const padX = 50;
+  const padX = 64;
   const padY = 28;
   const values = series.map((d) => d[metric] || 0);
   const maxVal =
@@ -283,7 +284,7 @@ export default function CommandCenterPage() {
                   </span>
                   <span>·</span>
                   <strong className="text-sm font-extrabold text-teal-800">
-                    {formatMetricValue(metric, activePoint.val)}
+                    {formatMetricValue(metric, activePoint.val, lang)}
                   </strong>
                 </div>
               )}
@@ -335,7 +336,7 @@ export default function CommandCenterPage() {
                 const tickVal = maxVal * ratio;
                 const formatted =
                   metric === 'revenue'
-                    ? `$${(tickVal / 1000).toFixed(tickVal >= 10000 || tickVal === 0 ? 0 : 1)}k`
+                    ? formatVndCompact(tickVal, lang).replace(' ₫', '')
                     : `${Math.round(tickVal)}%`;
                 return (
                   <g key={idx}>
@@ -368,7 +369,7 @@ export default function CommandCenterPage() {
 
               {points.map((p, i) => {
                 const isPointActive = i === activeIdx;
-                const pointDesc = `${p.label}: ${formatMetricValue(metric, p.val)}`;
+                const pointDesc = `${p.label}: ${formatMetricValue(metric, p.val, lang)}`;
                 return (
                   <g key={p.label}>
                     {isPointActive && (
@@ -431,7 +432,7 @@ export default function CommandCenterPage() {
                 {points.map((p) => (
                   <tr key={p.label}>
                     <td>{p.label}</td>
-                    <td>{formatMetricValue(metric, p.val)}</td>
+                    <td>{formatMetricValue(metric, p.val, lang)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -629,7 +630,7 @@ export default function CommandCenterPage() {
                       </div>
                     </div>
                     <strong className="text-teal-800 font-extrabold tabular-nums shrink-0">
-                      ${act.valueUsd.toLocaleString()}
+                      {formatVnd(act.valueUsd)}
                     </strong>
                   </div>
                 ))

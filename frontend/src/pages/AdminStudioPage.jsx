@@ -11,6 +11,7 @@ import {
   Users,
 } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
+import { formatVnd, formatVndCompact } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -338,19 +339,19 @@ export default function AdminStudioPage() {
 
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-wrap items-center justify-between gap-4">
                     <div>
-                      <div className="text-[10px] font-bold uppercase text-slate-400">
-                        PURCHASE VALUATION (USD)
+                      <div className="text-[10px] font-bold uppercase text-slate-600">
+                        {lang === 'vi' ? 'ĐỊNH GIÁ TÀI SẢN' : 'PURCHASE VALUATION'}
                       </div>
                       <div className="text-xl font-extrabold text-slate-900 tabular-nums">
-                        ${asset.estimatedValue.toLocaleString()}
+                        {formatVndCompact(asset.estimatedValue, lang)}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] font-bold uppercase text-slate-400">
-                        ERC-3643 SHARES TO MINT (@ $10)
+                      <div className="text-[10px] font-bold uppercase text-slate-600">
+                        {lang === 'vi' ? `CỔ PHẦN ĐÚC (@ ${formatVnd(10)})` : `ERC-3643 SHARES TO MINT (@ ${formatVnd(10)})`}
                       </div>
                       <div className="text-xl font-extrabold text-teal-700 tabular-nums">
-                        {Math.round(asset.estimatedValue / 10).toLocaleString()} SHARES
+                        {Math.round(asset.estimatedValue / 10).toLocaleString()} {lang === 'vi' ? 'CỔ PHẦN' : 'SHARES'}
                       </div>
                     </div>
                     <div>

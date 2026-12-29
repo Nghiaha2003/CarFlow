@@ -2,11 +2,12 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Navigate } from 'react-router-dom';
 import { ArrowLeftRight, ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
+import { formatVnd } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function TransfersPage() {
-  const { user } = useAuth();
+  const { user, authLoading } = useAuth();
   const { lang } = useLanguage();
 
   const [txs, setTxs] = useState([]);
@@ -41,11 +42,15 @@ export default function TransfersPage() {
   }, []);
 
   useEffect(() => {
-    if (user?.role === 'OPERATOR') return undefined;
+    if (authLoading || user?.role === 'OPERATOR') return undefined;
     const controller = new AbortController();
     loadData(controller.signal);
     return () => controller.abort();
-  }, [loadData, user?.id, user?.role]);
+  }, [loadData, authLoading, user?.id, user?.role]);
+
+  if (authLoading) {
+    return <div className="h-64 rounded-3xl bg-white border border-slate-200 animate-pulse" />;
+  }
 
   if (user?.role === 'OPERATOR') {
     return <Navigate to="/operations" replace />;
@@ -210,7 +215,7 @@ export default function TransfersPage() {
                     {tx.tokenAmount.toLocaleString()} {tx.assetToken?.tokenSymbol}
                   </td>
                   <td className="py-3 pr-4 font-extrabold text-teal-700 tabular-nums">
-                    ${tx.totalValue.toLocaleString()}
+                    {formatVnd(tx.totalValue)}
                   </td>
                   <td className="py-3 font-mono text-[11px] text-slate-500">
                     {tx.blockchainTxHash

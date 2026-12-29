@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Wrench, PlusCircle, CheckCircle2, AlertCircle, Gauge } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
+import { formatVnd, formatVndCompact } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -213,8 +214,8 @@ export default function OperationsPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-                {lang === 'vi' ? 'Doanh thu cuốc xe (USD) *' : 'Gross Revenue (USD) *'}
+              <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                {lang === 'vi' ? 'Doanh thu cuốc xe (USD gốc) *' : 'Gross Revenue (USD base) *'}
               </label>
               <input
                 type="number"
@@ -225,10 +226,13 @@ export default function OperationsPage() {
                 onChange={(e) => setRevenue(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-emerald-700 tabular-nums"
               />
+              <span className="block text-[10px] text-slate-600 mt-1 tabular-nums">
+                ≈ {formatVnd(revenue)}
+              </span>
             </div>
             <div>
-              <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-                {lang === 'vi' ? 'Chi phí sạc / cầu đường (USD) *' : 'Operating Cost (USD) *'}
+              <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                {lang === 'vi' ? 'Chi phí sạc / cầu đường (USD gốc) *' : 'Operating Cost (USD base) *'}
               </label>
               <input
                 type="number"
@@ -239,6 +243,9 @@ export default function OperationsPage() {
                 onChange={(e) => setCost(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-rose-700 tabular-nums"
               />
+              <span className="block text-[10px] text-slate-600 mt-1 tabular-nums">
+                ≈ {formatVnd(cost)}
+              </span>
             </div>
           </div>
 
@@ -248,8 +255,8 @@ export default function OperationsPage() {
                 ? 'Lợi nhuận ròng tự động nạp vào DividendVault:'
                 : 'Net Yield auto-deposited to ERC-4626 Vault:'}
             </span>
-            <strong className="text-sm font-extrabold text-teal-700 tabular-nums">
-              ${previewNet.toFixed(2)}
+            <strong className="text-sm font-extrabold text-teal-800 tabular-nums">
+              {formatVnd(previewNet)}
             </strong>
           </div>
 
@@ -320,13 +327,13 @@ export default function OperationsPage() {
                       <span className="font-bold tabular-nums">{rec.mileage} km</span>
                     </div>
                     <div className="p-2 rounded-xl bg-white border border-slate-200/70">
-                      <span className="text-slate-400">Doanh thu: </span>
-                      <strong className="text-slate-900 tabular-nums">${rec.revenue.toFixed(2)}</strong>
+                      <span className="text-slate-600">Doanh thu: </span>
+                      <strong className="text-slate-900 tabular-nums">{formatVndCompact(rec.revenue, lang)}</strong>
                     </div>
                     <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200/80">
-                      <span className="text-emerald-800">Ròng: </span>
-                      <strong className="text-emerald-700 tabular-nums">
-                        +${rec.netProfit.toFixed(2)}
+                      <span className="text-emerald-900">Ròng: </span>
+                      <strong className="text-emerald-800 tabular-nums">
+                        +{formatVndCompact(rec.netProfit, lang)}
                       </strong>
                     </div>
                   </div>

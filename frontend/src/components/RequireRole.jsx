@@ -5,10 +5,10 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function RequireRole({ allowedRoles, children }) {
-  const { user, loading } = useAuth();
+  const { user, authLoading } = useAuth();
   const { lang } = useLanguage();
 
-  if (loading) {
+  if (authLoading) {
     return <div className="h-64 rounded-3xl bg-white border border-slate-200 animate-pulse" />;
   }
 

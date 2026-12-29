@@ -11,12 +11,13 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
+import { formatVnd, formatVndCompact } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function AssetDetailPage() {
   const { id } = useParams();
-  const { user, login } = useAuth();
+  const { user } = useAuth();
   const { lang } = useLanguage();
 
   const [detail, setDetail] = useState(null);
@@ -92,7 +93,10 @@ export default function AssetDetailPage() {
   const fundedPct = token
     ? Math.round(((token.totalSupply - token.availableSupply) / token.totalSupply) * 100)
     : 0;
-  const myHolding = token?.myHolding || token?.holdings?.find((h) => h.investor?.id === user?.id);
+  const myHolding =
+    user?.id
+      ? token?.myHolding || token?.holdings?.find((h) => h.investor?.id && h.investor.id === user.id)
+      : null;
   const canInvest = Boolean(detail?.canInvest ?? (user && ['INVESTOR', 'ADMIN'].includes(user.role)));
 
   return (
@@ -258,14 +262,20 @@ export default function AssetDetailPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-                <div className="text-[10px] font-bold uppercase text-slate-400">ASSET VALUATION</div>
+                <div className="text-[10px] font-bold uppercase text-slate-600">
+                  {lang === 'vi' ? 'ĐỊNH GIÁ TÀI SẢN' : 'ASSET VALUATION'}
+                </div>
                 <div className="text-lg font-extrabold text-slate-900 tabular-nums">
-                  ${asset.estimatedValue.toLocaleString()}
+                  {formatVndCompact(asset.estimatedValue, lang)}
                 </div>
               </div>
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-                <div className="text-[10px] font-bold uppercase text-slate-400">SHARE UNIT PRICE</div>
-                <div className="text-lg font-extrabold text-teal-700 tabular-nums">${unitPrice}.00</div>
+                <div className="text-[10px] font-bold uppercase text-slate-600">
+                  {lang === 'vi' ? 'GIÁ 1 CỔ PHẦN' : 'SHARE UNIT PRICE'}
+                </div>
+                <div className="text-lg font-extrabold text-teal-700 tabular-nums">
+                  {formatVnd(unitPrice)}
+                </div>
               </div>
             </div>
 
@@ -289,7 +299,7 @@ export default function AssetDetailPage() {
               </div>
             )}
 
-            {myHolding && (
+            {myHolding && myHolding.tokenBalance > 0 && (
               <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs">
                 <span className="font-bold text-emerald-900">
                   {lang === 'vi' ? 'Số cổ phần bạn đang sở hữu:' : 'Your current position:'}
@@ -351,22 +361,18 @@ export default function AssetDetailPage() {
 
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-slate-500">{lang === 'vi' ? 'Tổng giá trị đầu tư:' : 'Total Investment:'}</span>
+                    <span className="text-slate-600">{lang === 'vi' ? 'Tổng giá trị đầu tư:' : 'Total Investment:'}</span>
                     <strong className="text-slate-900 tabular-nums">
-                      ${(Number(shareAmount || 0) * unitPrice).toLocaleString()}
+                      {formatVnd(Number(shareAmount || 0) * unitPrice)}
                     </strong>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500 flex items-center gap-1">
+                    <span className="text-slate-600 flex items-center gap-1">
                       <TrendingUp className="w-3.5 h-3.5 text-teal-600" />
                       {lang === 'vi' ? 'Lợi tức dự kiến / năm:' : 'Est. Annual Yield:'}
                     </span>
                     <strong className="text-teal-700 tabular-nums">
-                      +$
-                      {(
-                        ((Number(shareAmount || 0) * unitPrice) * asset.targetApr) /
-                        100
-                      ).toFixed(2)}
+                      +{formatVnd((Number(shareAmount || 0) * unitPrice * asset.targetApr) / 100)}
                     </strong>
                   </div>
                 </div>
