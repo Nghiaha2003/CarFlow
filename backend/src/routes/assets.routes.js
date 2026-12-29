@@ -52,7 +52,7 @@ function computeIpfsCidAndSha256(buffer) {
 }
 
 // GET /api/v1/assets/my
-router.get('/assets/my', authenticateJWT, async (req, res) => {
+router.get('/assets/my', authenticateJWT, authorizeRoles('OWNER', 'ADMIN'), async (req, res) => {
   try {
     const where = req.user.role === 'ADMIN' ? {} : { ownerId: req.user.id };
     const assets = await prisma.asset.findMany({

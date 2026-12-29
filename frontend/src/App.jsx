@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
 import Layout from './components/Layout';
+import RequireRole from './components/RequireRole';
 import LoginPage from './pages/LoginPage';
 import LandingPage from './pages/LandingPage';
 import AccountSecurityPage from './pages/AccountSecurityPage';
@@ -30,18 +31,18 @@ export default function App() {
               element={
                 <Layout>
                   <Routes>
-                    <Route path="/" element={<Navigate to="/progress" replace />} />
-                    <Route path="/progress" element={<ProgressPage />} />
-                    <Route path="/account" element={<AccountSecurityPage />} />
+                    <Route path="/progress" element={<RequireRole allowedRoles={['ADMIN']}><ProgressPage /></RequireRole>} />
+                    <Route path="/account" element={<RequireRole allowedRoles={['ADMIN', 'OWNER', 'INVESTOR', 'OPERATOR']}><AccountSecurityPage /></RequireRole>} />
                     <Route path="/command-center" element={<CommandCenterPage />} />
                     <Route path="/marketplace" element={<MarketplacePreviewPage />} />
                     <Route path="/marketplace/:id" element={<AssetDetailPage />} />
-                    <Route path="/investments" element={<InvestmentsPage />} />
-                    <Route path="/my-vehicles" element={<MyVehiclesPage />} />
-                    <Route path="/operations" element={<OperationsPage />} />
+                    <Route path="/investments" element={<RequireRole allowedRoles={['ADMIN', 'INVESTOR']}><InvestmentsPage /></RequireRole>} />
+                    <Route path="/my-vehicles" element={<RequireRole allowedRoles={['ADMIN', 'OWNER']}><MyVehiclesPage /></RequireRole>} />
+                    <Route path="/operations" element={<RequireRole allowedRoles={['ADMIN', 'OWNER', 'OPERATOR']}><OperationsPage /></RequireRole>} />
                     <Route path="/transfers" element={<TransfersPage />} />
-                    <Route path="/reports" element={<ReportsAuditPage />} />
-                    <Route path="/admin" element={<AdminStudioPage />} />
+                    <Route path="/reports" element={<RequireRole allowedRoles={['ADMIN', 'OWNER', 'INVESTOR', 'OPERATOR']}><ReportsAuditPage /></RequireRole>} />
+                    <Route path="/admin" element={<RequireRole allowedRoles={['ADMIN']}><AdminStudioPage /></RequireRole>} />
+                    <Route path="*" element={<Navigate to="/command-center" replace />} />
                   </Routes>
                 </Layout>
               }

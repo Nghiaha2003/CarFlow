@@ -12,7 +12,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function ReportsAuditPage() {
-  const { user, login } = useAuth();
+  const { user } = useAuth();
   const { lang } = useLanguage();
 
   const [auditData, setAuditData] = useState(null);
@@ -28,6 +28,9 @@ export default function ReportsAuditPage() {
       const res = await apiClient('/api/v1/reports/audit', { signal });
       if (!signal?.aborted) {
         setAuditData(res);
+        if (res?.allowedReportTypes?.length && !res.allowedReportTypes.includes(reportType)) {
+          setReportType(res.allowedReportTypes[0]);
+        }
       }
     } catch {
       // ignore
@@ -125,15 +128,6 @@ export default function ReportsAuditPage() {
                 : 'Export Report & Save Log'}
             </span>
           </h2>
-          {!user && (
-            <button
-              type="button"
-              onClick={() => login('admin@carflow.vn', 'CarFlow@2026')}
-              className="px-3 py-1.5 rounded-xl bg-navy-900 text-white text-xs font-bold"
-            >
-              {lang === 'vi' ? 'Đăng nhập mẫu Admin' : 'Sign in as Demo Admin'}
-            </button>
-          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
@@ -146,9 +140,15 @@ export default function ReportsAuditPage() {
               onChange={(e) => setReportType(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold"
             >
-              <option value="asset_summary">{lang === 'vi' ? 'Tổng hợp Tài sản Phương tiện' : 'Asset Summary'}</option>
-              <option value="transaction_summary">{lang === 'vi' ? 'Tổng hợp Giao dịch Token' : 'Token Transactions'}</option>
-              <option value="operation_summary">{lang === 'vi' ? 'Tổng hợp Vận hành & Lợi nhuận' : 'Operations & Yield'}</option>
+              {(auditData?.allowedReportTypes || ['asset_summary']).includes('asset_summary') && (
+                <option value="asset_summary">{lang === 'vi' ? 'Tổng hợp Tài sản Phương tiện' : 'Asset Summary'}</option>
+              )}
+              {(auditData?.allowedReportTypes || []).includes('transaction_summary') && (
+                <option value="transaction_summary">{lang === 'vi' ? 'Tổng hợp Giao dịch Token' : 'Token Transactions'}</option>
+              )}
+              {(auditData?.allowedReportTypes || []).includes('operation_summary') && (
+                <option value="operation_summary">{lang === 'vi' ? 'Tổng hợp Vận hành & Lợi nhuận' : 'Operations & Yield'}</option>
+              )}
             </select>
           </div>
 
@@ -251,35 +251,37 @@ export default function ReportsAuditPage() {
         </table>
       </div>
 
-      {/* Audit Logs Table */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm overflow-x-auto">
-        <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-3">
-          {lang === 'vi'
-            ? `Nhật ký Kiểm toán Hệ thống (audit_logs — ${auditData?.auditLogs?.length || 0} sự kiện gần nhất)`
-            : `Immutable System Audit Trail (${auditData?.auditLogs?.length || 0} events)`}
-        </h3>
-        <div className="space-y-2">
-          {(auditData?.auditLogs || []).slice(0, 12).map((log) => (
-            <div
-              key={log.id}
-              className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-            >
-              <div className="min-w-0">
-                <span className="font-extrabold text-navy-900 mr-2">{log.action}</span>
-                <span className="text-slate-500">{lang === 'vi' ? 'bởi' : 'by'} {log.actor?.fullName}</span>
-                {log.newValue && (
-                  <div className="font-mono text-[11px] text-slate-500 truncate mt-0.5">
-                    {log.newValue}
-                  </div>
-                )}
+      {/* Audit Logs & Report Logs — strictly ADMIN-only */}
+      {auditData?.canViewAuditLogs && (
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm overflow-x-auto">
+          <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-3">
+            {lang === 'vi'
+              ? `Nhật ký Kiểm toán Hệ thống (audit_logs — ${auditData?.auditLogs?.length || 0} sự kiện gần nhất)`
+              : `Immutable System Audit Trail (${auditData?.auditLogs?.length || 0} events)`}
+          </h3>
+          <div className="space-y-2">
+            {(auditData?.auditLogs || []).slice(0, 12).map((log) => (
+              <div
+                key={log.id}
+                className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+              >
+                <div className="min-w-0">
+                  <span className="font-extrabold text-navy-900 mr-2">{log.action}</span>
+                  <span className="text-slate-600">{lang === 'vi' ? 'bởi' : 'by'} {log.actor?.fullName}</span>
+                  {log.newValue && (
+                    <div className="font-mono text-[11px] text-slate-600 truncate mt-0.5">
+                      {log.newValue}
+                    </div>
+                  )}
+                </div>
+                <span className="text-[11px] text-slate-600 shrink-0">
+                  {new Date(log.createdAt).toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US')}
+                </span>
               </div>
-              <span className="text-[11px] text-slate-400 shrink-0">
-                {new Date(log.createdAt).toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US')}
-              </span>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

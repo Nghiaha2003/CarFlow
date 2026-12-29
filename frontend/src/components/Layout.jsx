@@ -65,16 +65,55 @@ export default function Layout({ children }) {
 
   const navItems = [
     { to: '/progress', icon: Activity, label: t.progressTracker, badge: 'LIVE', roles: ['ADMIN'] },
-    { to: '/account', icon: UserCheck, label: lang === 'vi' ? 'Tài khoản & KYC' : 'Account & KYC', badge: 'M1' },
-    { to: '/command-center', icon: LayoutGrid, label: t.commandCenter, roles: ['ADMIN', 'OWNER', 'INVESTOR'] },
-    { to: '/marketplace', icon: Car, label: t.marketplace, badge: 'DB', roles: ['ADMIN', 'OWNER', 'INVESTOR'] },
+    {
+      to: '/account',
+      icon: UserCheck,
+      label: lang === 'vi' ? 'Tài khoản & KYC' : 'Account & KYC',
+      badge: 'M1',
+      roles: ['ADMIN', 'OWNER', 'INVESTOR', 'OPERATOR'],
+    },
+    {
+      to: '/command-center',
+      icon: LayoutGrid,
+      label: t.commandCenter,
+      public: true,
+      roles: ['ADMIN', 'OWNER', 'INVESTOR'],
+    },
+    {
+      to: '/marketplace',
+      icon: Car,
+      label: t.marketplace,
+      badge: 'DB',
+      public: true,
+      roles: ['ADMIN', 'OWNER', 'INVESTOR', 'OPERATOR'],
+    },
     { to: '/investments', icon: Wallet, label: t.investments, roles: ['ADMIN', 'INVESTOR'] },
     { to: '/my-vehicles', icon: FileCheck2, label: t.myVehicles, roles: ['ADMIN', 'OWNER'] },
-    { to: '/operations', icon: Wrench, label: t.operations, roles: ['ADMIN', 'OPERATOR'] },
-    { to: '/transfers', icon: ArrowLeftRight, label: t.transfers, roles: ['ADMIN', 'OWNER', 'INVESTOR'] },
-    { to: '/reports', icon: BarChart3, label: t.reports, roles: ['ADMIN', 'OWNER', 'INVESTOR', 'OPERATOR'] },
+    {
+      to: '/operations',
+      icon: Wrench,
+      label: t.operations,
+      roles: ['ADMIN', 'OWNER', 'OPERATOR'],
+    },
+    {
+      to: '/transfers',
+      icon: ArrowLeftRight,
+      label: t.transfers,
+      public: true,
+      roles: ['ADMIN', 'OWNER', 'INVESTOR'],
+    },
+    {
+      to: '/reports',
+      icon: BarChart3,
+      label: t.reports,
+      roles: ['ADMIN', 'OWNER', 'INVESTOR', 'OPERATOR'],
+    },
     { to: '/admin', icon: ShieldCheck, label: t.adminStudio, roles: ['ADMIN'] },
   ];
+
+  const visibleNavItems = navItems.filter((item) =>
+    user ? !item.roles || item.roles.includes(user.role) : Boolean(item.public)
+  );
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full bg-navy-950 border-r border-white/10 w-[264px] select-none">
@@ -103,9 +142,7 @@ export default function Layout({ children }) {
           {t.navSection}
         </p>
         <nav className="space-y-1">
-          {navItems
-            .filter((item) => !user || !item.roles || item.roles.includes(user.role))
-            .map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink

@@ -15,7 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function AdminStudioPage() {
-  const { user, login } = useAuth();
+  const { user } = useAuth();
   const { lang } = useLanguage();
 
   const [tab, setTab] = useState('onboarding'); // 'onboarding' | 'maintenance' | 'kyc' | 'users'
@@ -107,35 +107,8 @@ export default function AdminStudioPage() {
     }
   }, [tab, loadUsers]);
 
-  const handleQuickAdminLogin = async () => {
-    try {
-      await login('admin@carflow.vn', 'CarFlow@2026');
-    } catch (err) {
-      setFeedback({ type: 'error', text: err.message });
-    }
-  };
-
   if (!user || user.role !== 'ADMIN') {
-    return (
-      <div className="max-w-xl mx-auto my-12 bg-white rounded-3xl border border-slate-200 p-8 text-center shadow-sm">
-        <Lock className="w-10 h-10 text-navy-900 mx-auto mb-3" />
-        <h2 className="text-xl font-extrabold text-slate-900 mb-2">
-          {lang === 'vi' ? 'Không gian Đặc quyền Quản trị viên (ADMIN)' : 'System Admin Access Required'}
-        </h2>
-        <p className="text-sm text-slate-500 mb-6">
-          {lang === 'vi'
-            ? 'Admin Studio được bảo vệ bởi RBAC Middleware — chỉ tài khoản ADMIN mới được ký lệnh phát hành hợp đồng ERC-3643 & duyệt KYC ONCHAINID.'
-            : 'Admin Studio is guarded by strict RBAC — only ADMIN can deploy ERC-3643 contracts & whitelist KYC identities.'}
-        </p>
-        <button
-          type="button"
-          onClick={handleQuickAdminLogin}
-          className="px-5 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold transition"
-        >
-          {lang === 'vi' ? 'Đăng nhập nhanh: Hà Đình Nghĩa (ADMIN)' : '1-Click Sign In as System Admin'}
-        </button>
-      </div>
-    );
+    return null;
   }
 
   const handleApproveTokenization = async (asset, decision = 'APPROVE') => {

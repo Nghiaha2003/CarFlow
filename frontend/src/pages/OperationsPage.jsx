@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function OperationsPage() {
-  const { user, login } = useAuth();
+  const { user } = useAuth();
   const { lang } = useLanguage();
 
   const [records, setRecords] = useState([]);
@@ -122,19 +122,14 @@ export default function OperationsPage() {
               ? 'Nhật ký Vận hành Đội xe & Phân phối Dòng tiền Thực tế'
               : 'Fleet Operations & Live ERC-4626 Revenue Sync'}
           </h1>
+          {user?.role === 'OPERATOR' && assets.length === 0 && !loading && (
+            <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2 inline-block font-semibold">
+              {lang === 'vi'
+                ? 'Hiện bạn chưa được Admin phân công phương tiện nào để ghi nhận ca vận hành.'
+                : 'No vehicles are currently assigned to your operator account.'}
+            </p>
+          )}
         </div>
-
-        {(!user || !canLogOps) && (
-          <button
-            type="button"
-            onClick={() => login('operator@carflow.vn', 'CarFlow@2026')}
-            className="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shrink-0"
-          >
-            {lang === 'vi'
-              ? 'Đăng nhập nhanh: Lê Hoàng Nam (OPERATOR)'
-              : '1-Click Sign In as Demo Operator'}
-          </button>
-        )}
       </div>
 
       {feedback && (

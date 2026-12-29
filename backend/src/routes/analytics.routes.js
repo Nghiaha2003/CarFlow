@@ -1,47 +1,18 @@
 import { Router } from 'express';
-import jwt from 'jsonwebtoken';
 import { ethers } from 'ethers';
 import { prisma } from '../config/prisma.js';
-import { authenticateJWT } from '../middleware/auth.middleware.js';
+import {
+  authenticateJWT,
+  getOptionalCaller,
+  formatPublicActor,
+  maskVin,
+} from '../middleware/auth.middleware.js';
 import {
   getCoreContractInstances,
   loadContractArtifact,
 } from '../services/blockchain.service.js';
 
 const router = Router();
-const JWT_SECRET = process.env.JWT_SECRET || 'carflow_rwa_super_secret_jwt_key_change_in_prod_2026';
-
-async function getOptionalCaller(req) {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return { id: null, role: null };
-  }
-  try {
-    const payload = jwt.verify(authHeader.slice(7), JWT_SECRET);
-    const userId = payload?.sub || payload?.userId || null;
-    if (!userId) return { id: null, role: null };
-    const dbUser = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { id: true, status: true, role: { select: { roleName: true } } },
-    });
-    if (!dbUser || dbUser.status !== 'active') {
-      return { id: null, role: null };
-    }
-    return { id: dbUser.id, role: dbUser.role.roleName };
-  } catch {
-    return { id: null, role: null };
-  }
-}
-
-function formatPublicActor(toUser) {
-  if (toUser?.walletAddress && toUser.walletAddress.length >= 10) {
-    return `${toUser.walletAddress.slice(0, 6)}...${toUser.walletAddress.slice(-4)}`;
-  }
-  if (!toUser?.fullName) return '0x0000...0000';
-  const first = toUser.fullName.trim()[0] || 'U';
-  const tag = toUser.id ? ` #${toUser.id.slice(0, 4)}` : '';
-  return `${first}***${tag}`;
-}
 
 // GET /api/v1/analytics/command-center (Matches Figure 5.20)
 router.get('/analytics/command-center', async (req, res) => {
@@ -220,24 +191,37 @@ router.get('/analytics/command-center', async (req, res) => {
   }
 });
 
-// GET /api/v1/reports/audit (On-chain vs Off-chain Cryptographic Verifier + Audit Logs + Report Logs)
-router.get('/reports/audit', async (_req, res) => {
+// GET /api/v1/reports/audit (Role-scoped: On-chain check for logged-in users; Audit Logs & Report Logs strictly ADMIN-only)
+router.get('/reports/audit', authenticateJWT, async (req, res) => {
   try {
+    const isAdmin = req.user.role === 'ADMIN';
     const [tokenizedAssets, auditLogs, reportLogs] = await Promise.all([
       prisma.asset.findMany({
         where: { tokenizationStatus: 'TOKENIZED' },
-        include: { tokens: true, documents: true },
+        select: {
+          id: true,
+          ownerId: true,
+          assetCode: true,
+          vehicleName: true,
+          chassisNumber: true,
+          tokens: { select: { totalSupply: true, contractAddress: true, vaultAddress: true } },
+          documents: { select: { ipfsCid: true }, take: 1 },
+        },
       }),
-      prisma.auditLog.findMany({
-        include: { actor: { select: { fullName: true, email: true } } },
-        orderBy: { createdAt: 'desc' },
-        take: 40,
-      }),
-      prisma.reportLog.findMany({
-        include: { creator: { select: { fullName: true } } },
-        orderBy: { createdAt: 'desc' },
-        take: 20,
-      }),
+      isAdmin
+        ? prisma.auditLog.findMany({
+            include: { actor: { select: { fullName: true, email: true } } },
+            orderBy: { createdAt: 'desc' },
+            take: 40,
+          })
+        : Promise.resolve([]),
+      isAdmin
+        ? prisma.reportLog.findMany({
+            include: { creator: { select: { fullName: true } } },
+            orderBy: { createdAt: 'desc' },
+            take: 20,
+          })
+        : Promise.resolve([]),
     ]);
 
     let core = null;
@@ -251,6 +235,7 @@ router.get('/reports/audit', async (_req, res) => {
     const verifications = await Promise.all(
       tokenizedAssets.map(async (asset) => {
         const tk = asset.tokens?.[0];
+        const canViewFullVin = isAdmin || asset.ownerId === req.user.id;
         let onchainVin = null;
         let onchainSupply = null;
         let synced = false;
@@ -272,8 +257,8 @@ router.get('/reports/audit', async (_req, res) => {
         return {
           assetCode: asset.assetCode,
           vehicleName: asset.vehicleName,
-          offchainVin: asset.chassisNumber,
-          onchainVin,
+          offchainVin: canViewFullVin ? asset.chassisNumber : maskVin(asset.chassisNumber),
+          onchainVin: canViewFullVin ? onchainVin : maskVin(onchainVin),
           offchainSupply: tk?.totalSupply || 0,
           onchainSupply,
           ipfsCid: asset.documents?.[0]?.ipfsCid || null,
@@ -284,8 +269,19 @@ router.get('/reports/audit', async (_req, res) => {
       })
     );
 
+    const allowedReportTypes = isAdmin
+      ? ['asset_summary', 'transaction_summary', 'operation_summary']
+      : req.user.role === 'OWNER'
+        ? ['asset_summary', 'transaction_summary', 'operation_summary']
+        : req.user.role === 'INVESTOR'
+          ? ['transaction_summary', 'asset_summary']
+          : ['operation_summary', 'asset_summary'];
+
     return res.json({
       success: true,
+      viewerRole: req.user.role,
+      canViewAuditLogs: isAdmin,
+      allowedReportTypes,
       verifications,
       auditLogs,
       reportLogs,
@@ -295,23 +291,59 @@ router.get('/reports/audit', async (_req, res) => {
   }
 });
 
-// POST /api/v1/reports/generate (Persists report_logs Bảng 5.17 & returns downloadable JSON/CSV data)
+// POST /api/v1/reports/generate (Persists report_logs & returns role-scoped CSV rows)
 router.post('/reports/generate', authenticateJWT, async (req, res) => {
   try {
-    const reportType = req.body.report_type || req.body.reportType || 'asset_summary';
+    const role = req.user.role;
+    const isAdmin = role === 'ADMIN';
+    const reportType = req.body.report_type || req.body.reportType || (role === 'OPERATOR' ? 'operation_summary' : role === 'INVESTOR' ? 'transaction_summary' : 'asset_summary');
     const segmentFilter = req.body.segment || 'ALL';
+
+    if (role === 'INVESTOR' && reportType === 'operation_summary') {
+      return res.status(403).json({
+        success: false,
+        code: 'FORBIDDEN_REPORT_TYPE',
+        message: 'Nhà đầu tư không có quyền xuất báo cáo vận hành nội bộ.',
+      });
+    }
+    if (role === 'OPERATOR' && reportType === 'transaction_summary') {
+      return res.status(403).json({
+        success: false,
+        code: 'FORBIDDEN_REPORT_TYPE',
+        message: 'Người vận hành không có quyền xuất báo cáo giao dịch cổ phần.',
+      });
+    }
 
     const logEntry = await prisma.reportLog.create({
       data: {
         createdBy: req.user.id,
         reportType,
-        filterCondition: JSON.stringify({ segment: segmentFilter, generatedAt: new Date().toISOString() }),
+        filterCondition: JSON.stringify({ role, segment: segmentFilter, generatedAt: new Date().toISOString() }),
       },
     });
 
     let rows = [];
     if (reportType === 'asset_summary') {
-      const assets = await prisma.asset.findMany({ include: { tokens: true } });
+      const where = isAdmin
+        ? {}
+        : role === 'OWNER'
+          ? { ownerId: req.user.id }
+          : role === 'OPERATOR'
+            ? { operatorAssignments: { some: { operatorId: req.user.id, status: 'active' } } }
+            : { tokenizationStatus: 'TOKENIZED' };
+      const assets = await prisma.asset.findMany({
+        where,
+        select: {
+          assetCode: true,
+          vehicleName: true,
+          vehicleSegment: true,
+          licensePlate: true,
+          estimatedValue: true,
+          targetApr: true,
+          tokenizationStatus: true,
+          tokens: { select: { contractAddress: true } },
+        },
+      });
       rows = assets
         .filter((a) => segmentFilter === 'ALL' || a.vehicleSegment === segmentFilter)
         .map((a) => ({
@@ -325,27 +357,45 @@ router.post('/reports/generate', authenticateJWT, async (req, res) => {
           erc3643Contract: a.tokens?.[0]?.contractAddress || 'N/A',
         }));
     } else if (reportType === 'transaction_summary') {
+      const where = isAdmin
+        ? {}
+        : role === 'OWNER'
+          ? { assetToken: { asset: { ownerId: req.user.id } } }
+          : { OR: [{ fromUserId: req.user.id }, { toUserId: req.user.id }] };
       const txs = await prisma.tokenTransaction.findMany({
-        include: { assetToken: true, toUser: { select: { email: true } } },
+        where,
+        include: {
+          assetToken: { select: { tokenSymbol: true } },
+          toUser: { select: { id: true, email: true, fullName: true, walletAddress: true } },
+        },
         orderBy: { createdAt: 'desc' },
       });
       rows = txs.map((tx) => ({
         type: tx.transactionType,
         tokenSymbol: tx.assetToken?.tokenSymbol,
-        recipient: tx.toUser?.email,
+        recipient: isAdmin || tx.toUser?.id === req.user.id ? tx.toUser?.email : formatPublicActor(tx.toUser),
         amount: tx.tokenAmount,
         totalValueUsd: tx.totalValue,
         txHash: tx.blockchainTxHash,
         createdAt: tx.createdAt,
       }));
     } else {
+      const where = isAdmin
+        ? {}
+        : role === 'OWNER'
+          ? { asset: { ownerId: req.user.id } }
+          : { operatorId: req.user.id };
       const ops = await prisma.operationRecord.findMany({
-        include: { asset: true, operator: { select: { fullName: true } } },
+        where,
+        include: {
+          asset: { select: { assetCode: true } },
+          operator: { select: { id: true, fullName: true } },
+        },
         orderBy: { recordedAt: 'desc' },
       });
       rows = ops.map((o) => ({
         assetCode: o.asset?.assetCode,
-        operator: o.operator?.fullName,
+        operator: isAdmin || o.operator?.id === req.user.id ? o.operator?.fullName : formatPublicActor(o.operator),
         mileageKm: o.mileage,
         revenueUsd: o.revenue,
         costUsd: o.cost,

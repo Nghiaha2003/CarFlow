@@ -1,18 +1,19 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { Navigate } from 'react-router-dom';
 import { ArrowLeftRight, ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function TransfersPage() {
-  const { user, login } = useAuth();
+  const { user } = useAuth();
   const { lang } = useLanguage();
 
   const [txs, setTxs] = useState([]);
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [assetTokenId, setAssetTokenId] = useState('');
-  const [recipient, setRecipient] = useState('owner@carflow.vn');
+  const [recipient, setRecipient] = useState('');
   const [shareAmount, setShareAmount] = useState(10);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState(null);
@@ -40,10 +41,17 @@ export default function TransfersPage() {
   }, []);
 
   useEffect(() => {
+    if (user?.role === 'OPERATOR') return undefined;
     const controller = new AbortController();
     loadData(controller.signal);
     return () => controller.abort();
-  }, [loadData]);
+  }, [loadData, user?.id, user?.role]);
+
+  if (user?.role === 'OPERATOR') {
+    return <Navigate to="/operations" replace />;
+  }
+
+  const canTransfer = Boolean(user && ['INVESTOR', 'OWNER', 'ADMIN'].includes(user.role));
 
   const handleTransfer = async (e) => {
     e.preventDefault();
@@ -94,7 +102,8 @@ export default function TransfersPage() {
         </div>
       )}
 
-      {/* P2P Compliant Transfer Box */}
+      {/* P2P Compliant Transfer Box — visible to INVESTOR, OWNER, ADMIN only */}
+      {canTransfer && (
       <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2 mb-4">
           <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
@@ -105,15 +114,6 @@ export default function TransfersPage() {
                 : 'Secondary P2P ERC-3643 Share Transfer'}
             </span>
           </h2>
-          {!user && (
-            <button
-              type="button"
-              onClick={() => login('investor@carflow.vn', 'CarFlow@2026')}
-              className="px-3 py-1.5 rounded-xl bg-navy-900 text-white text-xs font-bold"
-            >
-              Đăng nhập mẫu Investor
-            </button>
-          )}
         </div>
 
         <form onSubmit={handleTransfer} className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
@@ -142,7 +142,7 @@ export default function TransfersPage() {
               required
               value={recipient}
               onChange={(e) => setRecipient(e.target.value)}
-              placeholder="owner@carflow.vn hoặc 0x..."
+              placeholder="email hoặc 0x..."
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs"
             />
           </div>
@@ -169,6 +169,7 @@ export default function TransfersPage() {
           </button>
         </form>
       </div>
+      )}
 
       {/* Transactions Ledger Table */}
       <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm overflow-x-auto">

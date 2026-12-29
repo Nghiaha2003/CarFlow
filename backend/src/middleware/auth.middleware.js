@@ -79,3 +79,42 @@ export function authorizeRoles(...allowedRoles) {
     next();
   };
 }
+
+export async function getOptionalCaller(req) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return { id: null, role: null };
+  }
+  try {
+    const payload = jwt.verify(authHeader.slice(7), JWT_SECRET);
+    const userId = payload?.sub || payload?.userId || null;
+    if (!userId) return { id: null, role: null };
+    const dbUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, status: true, role: { select: { roleName: true } } },
+    });
+    if (!dbUser || dbUser.status !== 'active') {
+      return { id: null, role: null };
+    }
+    return { id: dbUser.id, role: dbUser.role.roleName };
+  } catch {
+    return { id: null, role: null };
+  }
+}
+
+export function formatPublicActor(user) {
+  if (!user) return 'System';
+  if (user.walletAddress && user.walletAddress.length >= 10) {
+    return `${user.walletAddress.slice(0, 6)}...${user.walletAddress.slice(-4)}`;
+  }
+  if (!user.fullName) return '0x0000...0000';
+  const first = user.fullName.trim()[0] || 'U';
+  const tag = user.id ? ` #${user.id.slice(0, 4)}` : '';
+  return `${first}***${tag}`;
+}
+
+export function maskVin(vin) {
+  if (!vin) return null;
+  if (vin.length <= 4) return '***';
+  return `***${vin.slice(-4)}`;
+}

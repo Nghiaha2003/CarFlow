@@ -1,7 +1,13 @@
 import { Router } from 'express';
 import { ethers } from 'ethers';
 import { prisma } from '../config/prisma.js';
-import { authenticateJWT } from '../middleware/auth.middleware.js';
+import {
+  authenticateJWT,
+  authorizeRoles,
+  getOptionalCaller,
+  formatPublicActor,
+  maskVin,
+} from '../middleware/auth.middleware.js';
 import {
   DEMO_WALLET_KEYS,
   getCoreContractInstances,
@@ -79,21 +85,27 @@ router.get('/marketplace/assets', async (req, res) => {
   }
 });
 
-// GET /api/v1/marketplace/assets/:id (Detailed Asset & Financial Structure - Fig 5.18)
+// GET /api/v1/marketplace/assets/:id (Detailed Asset & Financial Structure - Role & ownership scoped)
 router.get('/marketplace/assets/:id', async (req, res) => {
   try {
-    const asset = await prisma.asset.findUnique({
+    const caller = await getOptionalCaller(req);
+    const isAdmin = caller.role === 'ADMIN';
+
+    const rawAsset = await prisma.asset.findUnique({
       where: { id: req.params.id },
       include: {
-        owner: { select: { fullName: true, email: true } },
+        owner: { select: { id: true, fullName: true, email: true } },
         documents: true,
         tokens: {
           include: {
-            holdings: { include: { investor: { select: { id: true, fullName: true, walletAddress: true } } } },
+            holdings: {
+              where: { tokenBalance: { gt: 0 } },
+              include: { investor: { select: { id: true, fullName: true, walletAddress: true } } },
+            },
             transactions: {
               include: {
-                fromUser: { select: { fullName: true } },
-                toUser: { select: { fullName: true } },
+                fromUser: { select: { id: true, fullName: true, walletAddress: true } },
+                toUser: { select: { id: true, fullName: true, walletAddress: true } },
               },
               orderBy: { createdAt: 'desc' },
               take: 10,
@@ -107,18 +119,77 @@ router.get('/marketplace/assets/:id', async (req, res) => {
       },
     });
 
-    if (!asset) {
+    if (!rawAsset) {
       return res.status(404).json({ success: false, code: 'ASSET_NOT_FOUND', message: 'Không tìm thấy xe.' });
     }
 
+    const isOwner = Boolean(caller.id && rawAsset.ownerId === caller.id);
+    const canViewPrivate = isAdmin || isOwner;
+
+    if (rawAsset.tokenizationStatus !== 'TOKENIZED' && !canViewPrivate) {
+      return res.status(403).json({
+        success: false,
+        code: 'ASSET_NOT_PUBLIC',
+        message: 'Hồ sơ xe chưa được duyệt mở bán công khai. Chỉ Quản trị viên hoặc Chủ xe mới được xem.',
+      });
+    }
+
+    const sanitizedAsset = {
+      ...rawAsset,
+      ownerId: canViewPrivate ? rawAsset.ownerId : undefined,
+      chassisNumber: canViewPrivate ? rawAsset.chassisNumber : maskVin(rawAsset.chassisNumber),
+      engineNumber: canViewPrivate ? rawAsset.engineNumber : undefined,
+      owner: canViewPrivate
+        ? rawAsset.owner
+        : { fullName: rawAsset.owner?.fullName || 'CarFlow Fleet Owner' },
+      documents: rawAsset.documents.map((doc) => ({
+        id: doc.id,
+        documentType: doc.documentType,
+        fileName: doc.fileName,
+        ipfsCid: doc.ipfsCid,
+        documentHash: doc.documentHash,
+        verificationStatus: doc.verificationStatus,
+        uploadedAt: doc.uploadedAt,
+        ...(canViewPrivate ? { fileUrl: doc.fileUrl } : {}),
+      })),
+      tokens: rawAsset.tokens.map((tk) => {
+        const myHoldingRecord = caller.id
+          ? tk.holdings.find((h) => h.investor?.id === caller.id)
+          : null;
+        return {
+          ...tk,
+          investorCount: tk.holdings.length,
+          myHolding: myHoldingRecord
+            ? { tokenBalance: myHoldingRecord.tokenBalance, claimedYield: myHoldingRecord.claimedYield }
+            : null,
+          holdings: isAdmin
+            ? tk.holdings
+            : tk.holdings.map((h) => ({
+                id: h.id,
+                investor: {
+                  id: h.investor?.id === caller.id ? h.investor.id : undefined,
+                  fullName: h.investor?.id === caller.id ? h.investor.fullName : formatPublicActor(h.investor),
+                  walletAddress: formatPublicActor(h.investor),
+                },
+                tokenBalance: h.tokenBalance,
+              })),
+          transactions: tk.transactions.map((tx) => ({
+            ...tx,
+            fromUser: isAdmin ? tx.fromUser : tx.fromUser ? { fullName: formatPublicActor(tx.fromUser) } : null,
+            toUser: isAdmin ? tx.toUser : tx.toUser ? { fullName: formatPublicActor(tx.toUser) } : null,
+          })),
+        };
+      }),
+    };
+
     let onchainInfo = null;
-    if (asset.tokenizationStatus === 'TOKENIZED') {
+    if (rawAsset.tokenizationStatus === 'TOKENIZED') {
       try {
         const { vehicleRegistry } = await getCoreContractInstances();
-        const info = await vehicleRegistry.getVehicleInfo(asset.assetCode);
+        const info = await vehicleRegistry.getVehicleInfo(rawAsset.assetCode);
         onchainInfo = {
           assetId: info.assetId,
-          vin: info.vin,
+          vin: canViewPrivate ? info.vin : maskVin(info.vin),
           licensePlate: info.licensePlate,
           ipfsMetadataHash: info.ipfsMetadataHash,
           registeredAt: Number(info.registeredAt),
@@ -128,14 +199,21 @@ router.get('/marketplace/assets/:id', async (req, res) => {
       }
     }
 
-    return res.json({ success: true, asset, onchainInfo });
+    return res.json({
+      success: true,
+      viewerRole: caller.role || 'GUEST',
+      canInvest: caller.role === 'INVESTOR' || isAdmin,
+      canViewPrivate,
+      asset: sanitizedAsset,
+      onchainInfo,
+    });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// API-08: POST /api/v1/marketplace/invest (Buy ERC-3643 Vehicle Shares)
-router.post('/marketplace/invest', authenticateJWT, async (req, res) => {
+// API-08: POST /api/v1/marketplace/invest (Buy ERC-3643 Vehicle Shares — INVESTOR or ADMIN only)
+router.post('/marketplace/invest', authenticateJWT, authorizeRoles('INVESTOR', 'ADMIN'), async (req, res) => {
   try {
     const assetId = req.body.asset_id || req.body.assetId;
     const shareAmount = Math.floor(Number(req.body.share_amount ?? req.body.shareAmount ?? 0));
@@ -281,7 +359,7 @@ router.post('/marketplace/invest', authenticateJWT, async (req, res) => {
 });
 
 // POST /api/v1/marketplace/transfer (Secondary Peer-to-Peer ERC-3643 Compliant Transfer)
-router.post('/marketplace/transfer', authenticateJWT, async (req, res) => {
+router.post('/marketplace/transfer', authenticateJWT, authorizeRoles('INVESTOR', 'OWNER', 'ADMIN'), async (req, res) => {
   try {
     const { assetTokenId, recipientEmailOrWallet, shareAmount } = req.body;
     const qty = Math.floor(Number(shareAmount || 0));
@@ -410,19 +488,44 @@ router.post('/marketplace/transfer', authenticateJWT, async (req, res) => {
   }
 });
 
-// GET /api/v1/marketplace/transactions
-router.get('/marketplace/transactions', async (_req, res) => {
+// GET /api/v1/marketplace/transactions (Anonymized ledger for Guest/INVESTOR/OWNER; full names for ADMIN; blocked for OPERATOR)
+router.get('/marketplace/transactions', async (req, res) => {
   try {
+    const caller = await getOptionalCaller(req);
+    if (caller.role === 'OPERATOR') {
+      return res.status(403).json({
+        success: false,
+        code: 'FORBIDDEN_ROLE',
+        message: 'Người vận hành không có quyền truy cập sổ cái giao dịch cổ phần.',
+      });
+    }
+    const isAdmin = caller.role === 'ADMIN';
+
     const transactions = await prisma.tokenTransaction.findMany({
       include: {
         assetToken: { include: { asset: { select: { assetCode: true, vehicleName: true } } } },
-        fromUser: { select: { fullName: true, walletAddress: true } },
-        toUser: { select: { fullName: true, walletAddress: true } },
+        fromUser: { select: { id: true, fullName: true, walletAddress: true } },
+        toUser: { select: { id: true, fullName: true, walletAddress: true } },
       },
       orderBy: { createdAt: 'desc' },
       take: 50,
     });
-    return res.json({ success: true, transactions });
+
+    const sanitized = transactions.map((tx) => ({
+      ...tx,
+      fromUser: isAdmin
+        ? tx.fromUser
+        : tx.fromUser
+          ? { fullName: formatPublicActor(tx.fromUser), walletAddress: formatPublicActor(tx.fromUser) }
+          : null,
+      toUser: isAdmin
+        ? tx.toUser
+        : tx.toUser
+          ? { fullName: formatPublicActor(tx.toUser), walletAddress: formatPublicActor(tx.toUser) }
+          : null,
+    }));
+
+    return res.json({ success: true, piiMasked: !isAdmin, transactions: sanitized });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }

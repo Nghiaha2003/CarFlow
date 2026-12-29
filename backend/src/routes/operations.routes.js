@@ -9,28 +9,63 @@ import {
 
 const router = Router();
 
-// GET /api/v1/operation/records
-router.get('/operation/records', async (_req, res) => {
-  try {
-    const [records, assets] = await Promise.all([
-      prisma.operationRecord.findMany({
-        include: {
-          asset: { select: { id: true, assetCode: true, vehicleName: true, licensePlate: true } },
-          operator: { select: { fullName: true, email: true } },
-        },
-        orderBy: { recordedAt: 'desc' },
-        take: 40,
-      }),
-      prisma.asset.findMany({
-        include: { tokens: true },
-        orderBy: { createdAt: 'asc' },
-      }),
-    ]);
-    return res.json({ success: true, records, assets });
-  } catch (err) {
-    return res.status(500).json({ success: false, message: err.message });
+// GET /api/v1/operation/records (Auth required; scoped by ADMIN all / OWNER own / OPERATOR assigned)
+router.get(
+  '/operation/records',
+  authenticateJWT,
+  authorizeRoles('OPERATOR', 'ADMIN', 'OWNER'),
+  async (req, res) => {
+    try {
+      const { role, id: userId } = req.user;
+      const isAdmin = role === 'ADMIN';
+      const assetWhere = isAdmin
+        ? {}
+        : role === 'OWNER'
+          ? { ownerId: userId }
+          : { operatorAssignments: { some: { operatorId: userId, status: 'active' } } };
+
+      const recordWhere = isAdmin
+        ? {}
+        : role === 'OWNER'
+          ? { asset: { ownerId: userId } }
+          : {
+              OR: [
+                { operatorId: userId },
+                { asset: { operatorAssignments: { some: { operatorId: userId, status: 'active' } } } },
+              ],
+            };
+
+      const [records, assets] = await Promise.all([
+        prisma.operationRecord.findMany({
+          where: recordWhere,
+          include: {
+            asset: { select: { id: true, assetCode: true, vehicleName: true, licensePlate: true } },
+            operator: { select: { id: true, fullName: true, email: true } },
+          },
+          orderBy: { recordedAt: 'desc' },
+          take: 40,
+        }),
+        prisma.asset.findMany({
+          where: assetWhere,
+          include: { tokens: true },
+          orderBy: { createdAt: 'asc' },
+        }),
+      ]);
+
+      const sanitizedRecords = records.map((r) => ({
+        ...r,
+        operator:
+          isAdmin || r.operator?.id === userId
+            ? r.operator
+            : { id: r.operator?.id, fullName: r.operator?.fullName },
+      }));
+
+      return res.json({ success: true, records: sanitizedRecords, assets });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
   }
-});
+);
 
 // API-09: POST /api/v1/operation/records (Update Daily Operation Record + Sync Net Profit to ERC-4626 DividendVault)
 router.post(
@@ -64,7 +99,13 @@ router.post(
 
       const asset = await prisma.asset.findUnique({
         where: { id: assetId },
-        include: { tokens: true },
+        include: {
+          tokens: true,
+          operatorAssignments: {
+            where: { operatorId: req.user.id, status: 'active' },
+            select: { id: true },
+          },
+        },
       });
 
       if (!asset) {
@@ -72,6 +113,22 @@ router.post(
           success: false,
           code: 'ASSET_NOT_FOUND',
           message: 'Không tìm thấy phương tiện tương thích với asset_id đã cung cấp.',
+        });
+      }
+
+      if (req.user.role === 'OWNER' && asset.ownerId !== req.user.id) {
+        return res.status(403).json({
+          success: false,
+          code: 'NOT_ASSET_OWNER',
+          message: 'Bạn chỉ có thể ghi nhận vận hành cho xe thuộc sở hữu của mình.',
+        });
+      }
+
+      if (req.user.role === 'OPERATOR' && asset.operatorAssignments.length === 0) {
+        return res.status(403).json({
+          success: false,
+          code: 'OPERATOR_NOT_ASSIGNED',
+          message: 'Bạn chưa được Admin phân công vận hành phương tiện này.',
         });
       }
 
@@ -146,7 +203,7 @@ router.post(
 );
 
 // GET /api/v1/investments/portfolio (Live ERC-3643 Holdings + Live ERC-4626 Claimable Dividends)
-router.get('/investments/portfolio', authenticateJWT, async (req, res) => {
+router.get('/investments/portfolio', authenticateJWT, authorizeRoles('INVESTOR', 'ADMIN'), async (req, res) => {
   try {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
     const [holdings, allTokenizedAssets] = await Promise.all([
@@ -246,7 +303,7 @@ router.get('/investments/portfolio', authenticateJWT, async (req, res) => {
 });
 
 // POST /api/v1/investments/claim-yield (Claim Dividends from ERC-4626 DividendVault)
-router.post('/investments/claim-yield', authenticateJWT, async (req, res) => {
+router.post('/investments/claim-yield', authenticateJWT, authorizeRoles('INVESTOR', 'ADMIN'), async (req, res) => {
   try {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
     if (!user.walletAddress) {

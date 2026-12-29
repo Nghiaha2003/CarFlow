@@ -92,7 +92,8 @@ export default function AssetDetailPage() {
   const fundedPct = token
     ? Math.round(((token.totalSupply - token.availableSupply) / token.totalSupply) * 100)
     : 0;
-  const myHolding = token?.holdings?.find((h) => h.investor?.id === user?.id);
+  const myHolding = token?.myHolding || token?.holdings?.find((h) => h.investor?.id === user?.id);
+  const canInvest = Boolean(detail?.canInvest ?? (user && ['INVESTOR', 'ADMIN'].includes(user.role)));
 
   return (
     <div className="space-y-6">
@@ -300,21 +301,24 @@ export default function AssetDetailPage() {
             )}
 
             {!user ? (
-              <div className="pt-2 space-y-3">
-                <p className="text-xs text-slate-500">
+              <div className="pt-2 space-y-3 border-t border-slate-100">
+                <p className="text-xs text-slate-600">
                   {lang === 'vi'
-                    ? 'Đăng nhập tài khoản Nhà đầu tư đã xác thực KYC để mua cổ phần ERC-3643:'
-                    : 'Sign in with a KYC-verified Investor account to purchase shares:'}
+                    ? 'Đăng nhập tài khoản Nhà đầu tư đã xác thực KYC để mua cổ phần ERC-3643.'
+                    : 'Sign in with a KYC-verified Investor account to purchase shares.'}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => login('investor@carflow.vn', 'CarFlow@2026')}
-                  className="w-full py-3 rounded-xl bg-brand-blue hover:bg-blue-700 text-white text-xs font-extrabold uppercase tracking-wider transition"
+                <Link
+                  to="/login"
+                  className="w-full min-h-[44px] py-3 rounded-xl bg-brand-blue hover:bg-blue-700 text-white text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center"
                 >
-                  {lang === 'vi'
-                    ? 'Đăng nhập nhanh: Nguyễn Minh Quân (INVESTOR - KYC VERIFIED)'
-                    : '1-Click Sign In as Verified Investor'}
-                </button>
+                  {lang === 'vi' ? 'Tới trang Đăng nhập' : 'Go to Sign In'}
+                </Link>
+              </div>
+            ) : !canInvest ? (
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                {lang === 'vi'
+                  ? `Tài khoản ${user.role} chỉ có quyền xem thông tin. Chỉ tài khoản Nhà đầu tư (INVESTOR) mới được mua cổ phần.`
+                  : `Your role (${user.role}) has view-only access. Only INVESTOR accounts can purchase shares.`}
               </div>
             ) : token && token.availableSupply > 0 ? (
               <form onSubmit={handleInvest} className="space-y-4 pt-2 border-t border-slate-100">

@@ -13,7 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function InvestmentsPage() {
-  const { user, login } = useAuth();
+  const { user } = useAuth();
   const { lang } = useLanguage();
 
   const [portfolio, setPortfolio] = useState(null);
@@ -71,22 +71,13 @@ export default function InvestmentsPage() {
       <div className="max-w-xl mx-auto my-12 bg-white rounded-3xl border border-slate-200 p-8 text-center shadow-sm">
         <Wallet className="w-10 h-10 text-teal-600 mx-auto mb-3" />
         <h2 className="text-xl font-extrabold text-slate-900 mb-2">
-          {lang === 'vi' ? 'Đăng nhập để xem Danh mục & Rút Cổ tức ERC-4626' : 'Sign In to View Portfolio & Yield'}
+          {lang === 'vi' ? 'Vui lòng đăng nhập' : 'Sign In Required'}
         </h2>
-        <p className="text-sm text-slate-500 mb-6">
+        <p className="text-sm text-slate-600">
           {lang === 'vi'
-            ? 'Tài khoản mẫu Nguyễn Minh Quân (INVESTOR) đang sở hữu cổ phần đội xe và có sẵn lợi tức chờ rút từ hợp đồng DividendVault.'
-            : 'Demo Investor account has active ERC-3643 vehicle positions and live claimable ERC-4626 dividends.'}
+            ? 'Hãy đăng nhập tài khoản Nhà đầu tư (INVESTOR) để xem danh mục cổ phần và rút lợi tức ERC-4626.'
+            : 'Please sign in as an INVESTOR to view positions and claim ERC-4626 dividends.'}
         </p>
-        <button
-          type="button"
-          onClick={() => login('investor@carflow.vn', 'CarFlow@2026')}
-          className="px-5 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition"
-        >
-          {lang === 'vi'
-            ? 'Đăng nhập nhanh: Nguyễn Minh Quân (INVESTOR)'
-            : '1-Click Sign In as Demo Investor'}
-        </button>
       </div>
     );
   }

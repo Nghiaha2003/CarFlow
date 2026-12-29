@@ -15,7 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function MyVehiclesPage() {
-  const { user, login } = useAuth();
+  const { user } = useAuth();
   const { lang } = useLanguage();
 
   const [assets, setAssets] = useState([]);
@@ -67,37 +67,8 @@ export default function MyVehiclesPage() {
     return () => controller.abort();
   }, [loadAssets]);
 
-  const handleQuickOwnerLogin = async () => {
-    try {
-      await login('owner@carflow.vn', 'CarFlow@2026');
-    } catch (err) {
-      setFeedback({ type: 'error', text: err.message });
-    }
-  };
-
   if (!user) {
-    return (
-      <div className="max-w-xl mx-auto my-12 bg-white rounded-3xl border border-slate-200 p-8 text-center shadow-sm">
-        <Car className="w-10 h-10 text-teal-600 mx-auto mb-3" />
-        <h2 className="text-xl font-extrabold text-slate-900 mb-2">
-          {lang === 'vi' ? 'Đăng nhập vai trò Chủ tài sản (OWNER)' : 'Owner Authentication Required'}
-        </h2>
-        <p className="text-sm text-slate-500 mb-6">
-          {lang === 'vi'
-            ? 'Phân hệ khai báo phương tiện và băm chứng từ IPFS yêu cầu quyền Chủ tài sản (OWNER) hoặc Quản trị viên (ADMIN).'
-            : 'Vehicle declaration and IPFS document hashing require an OWNER or ADMIN account.'}
-        </p>
-        <button
-          type="button"
-          onClick={handleQuickOwnerLogin}
-          className="px-5 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold transition"
-        >
-          {lang === 'vi'
-            ? 'Đăng nhập nhanh: Công ty Vận tải Xanh (OWNER)'
-            : '1-Click Sign In as Demo Fleet Owner'}
-        </button>
-      </div>
-    );
+    return null;
   }
 
   const canManageAssets = user.role === 'OWNER' || user.role === 'ADMIN';
@@ -203,22 +174,13 @@ export default function MyVehiclesPage() {
       </div>
 
       {!canManageAssets && (
-        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0" />
-            <span>
-              {lang === 'vi'
-                ? `Bạn đang đăng nhập với vai trò ${user.role}. Chỉ vai trò OWNER hoặc ADMIN mới có quyền khai báo xe mới.`
-                : `Signed in as ${user.role}. Switch to OWNER or ADMIN to register vehicles.`}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={handleQuickOwnerLogin}
-            className="px-3.5 py-2 rounded-xl bg-amber-900 text-white font-bold shrink-0 hover:bg-amber-800"
-          >
-            {lang === 'vi' ? 'Chuyển sang tài khoản OWNER' : 'Switch to OWNER'}
-          </button>
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium flex items-center gap-2.5">
+          <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0" />
+          <span>
+            {lang === 'vi'
+              ? `Bạn đang đăng nhập với vai trò ${user.role}. Chỉ vai trò OWNER hoặc ADMIN mới có quyền khai báo xe mới.`
+              : `Signed in as ${user.role}. Only OWNER or ADMIN accounts can register vehicles.`}
+          </span>
         </div>
       )}
 
