@@ -11,7 +11,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
-import { formatVndCompact } from '../lib/currency';
+import { formatVndCompact, vndToUsd } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -31,7 +31,7 @@ export default function MyVehiclesPage() {
   const [licensePlate, setLicensePlate] = useState('');
   const [chassisNumber, setChassisNumber] = useState('');
   const [engineNumber, setEngineNumber] = useState('');
-  const [estimatedValue, setEstimatedValue] = useState('75000');
+  const [estimatedValue, setEstimatedValue] = useState('1875000000');
   const [targetApr, setTargetApr] = useState('13.5');
   const [description, setDescription] = useState('');
   const [submittingAsset, setSubmittingAsset] = useState(false);
@@ -83,7 +83,7 @@ export default function MyVehiclesPage() {
     setLicensePlate(`51K-${rand}.68`);
     setChassisNumber(`RLNVF8ECO2026VN${rand}`);
     setEngineNumber(`EV-260KW-${rand}`);
-    setEstimatedValue('54000');
+    setEstimatedValue('1350000000');
     setTargetApr('14.2');
     setDescription('Đội xe điện hợp đồng chuyên chở hành khách tuyến Sân bay Long Thành - Trung tâm Q.1.');
   };
@@ -103,7 +103,7 @@ export default function MyVehiclesPage() {
           license_plate: licensePlate,
           chassis_number: chassisNumber,
           engine_number: engineNumber,
-          estimated_value: Number(estimatedValue),
+          estimated_value: vndToUsd(estimatedValue),
           target_apr: Number(targetApr),
           description,
         }),
@@ -312,18 +312,19 @@ export default function MyVehiclesPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                  {lang === 'vi' ? 'Định giá tài sản (USD gốc) *' : 'Valuation (USD base) *'}
+                  {lang === 'vi' ? 'Định giá tài sản (VNĐ) *' : 'Valuation (VNĐ) *'}
                 </label>
                 <input
                   type="number"
                   required
-                  min="1000"
+                  min="25000000"
+                  step="1000000"
                   value={estimatedValue}
                   onChange={(e) => setEstimatedValue(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold tabular-nums"
                 />
                 <span className="block text-[10px] text-slate-600 mt-1 tabular-nums">
-                  ≈ {formatVndCompact(estimatedValue, lang)} (1 USD = 25.000 ₫)
+                  {formatVndCompact(vndToUsd(estimatedValue), lang)}
                 </span>
               </div>
               <div>

@@ -13,9 +13,73 @@ import { formatVnd, formatVndCompact } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
+const COPY = {
+  vi: {
+    signInTitle: 'Vui lòng đăng nhập',
+    signInDesc: 'Hãy đăng nhập tài khoản Nhà đầu tư để xem danh mục cổ phần và rút cổ tức.',
+    poolsTitle: 'Các Bể Khai thác Lợi tức Đội xe',
+    poolNames: {
+      EV: 'Bể Xe Điện Thương Mại',
+      Luxury: 'Bể Xe Hạng Sang',
+      Logistics: 'Bể Vận Tải Lạnh',
+    },
+    estYield: 'LỢI TỨC DỰ KIẾN',
+    aprUnit: 'APR/năm',
+    liquidity: 'QUY MÔ BỂ',
+    vehicles: 'SỐ XE',
+    openPool: 'XEM XE TRONG BỂ',
+    positionsTitle: (n) => `Chi tiết cổ phần đang nắm giữ (${n})`,
+    emptyPositions: 'Bạn chưa sở hữu cổ phần phương tiện nào. Hãy truy cập Sàn giao dịch xe để đầu tư!',
+    ownedPrefix: 'Sở hữu:',
+    sharesUnit: 'cổ phần',
+    invested: 'ĐÃ ĐẦU TƯ',
+    claimable: 'CHỜ RÚT',
+    portfolioTitle: 'Danh mục của tôi',
+    totalInvested: 'TỔNG VỐN ĐÃ ĐẦU TƯ',
+    totalYield: 'Tổng cổ tức',
+    claimedEarnings: 'Cổ tức đã rút',
+    activePositions: 'Xe đang nắm giữ',
+    vehiclesUnit: 'xe',
+    claimableRewards: 'Cổ tức chờ rút (ERC-4626)',
+    withdrawBtn: 'RÚT CỔ TỨC VỀ VÍ',
+    withdrawingBtn: 'ĐANG RÚT CỔ TỨC...',
+  },
+  en: {
+    signInTitle: 'Sign In Required',
+    signInDesc: 'Please sign in with an Investor account to view positions and claim dividends.',
+    poolsTitle: 'Featured Yield Pools',
+    poolNames: {
+      EV: 'EV Commercial Fleet Pool',
+      Luxury: 'Luxury Executive Pool',
+      Logistics: 'Cold-Chain Logistics Pool',
+    },
+    estYield: 'EST. YIELD',
+    aprUnit: 'APR',
+    liquidity: 'LIQUIDITY',
+    vehicles: 'VEHICLES',
+    openPool: 'OPEN POOL',
+    positionsTitle: (n) => `Active Share Positions (${n})`,
+    emptyPositions: 'No active positions yet. Visit the Vehicle Marketplace to invest!',
+    ownedPrefix: 'Owned:',
+    sharesUnit: 'shares',
+    invested: 'INVESTED',
+    claimable: 'CLAIMABLE',
+    portfolioTitle: 'My Portfolio',
+    totalInvested: 'TOTAL INVESTED',
+    totalYield: 'Total Yield',
+    claimedEarnings: 'Claimed earnings',
+    activePositions: 'Active positions',
+    vehiclesUnit: 'vehicles',
+    claimableRewards: 'Claimable rewards (ERC-4626)',
+    withdrawBtn: 'WITHDRAW EARNINGS',
+    withdrawingBtn: 'CLAIMING FROM VAULT...',
+  },
+};
+
 export default function InvestmentsPage() {
   const { user } = useAuth();
   const { lang } = useLanguage();
+  const c = COPY[lang] || COPY.vi;
 
   const [portfolio, setPortfolio] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -71,14 +135,8 @@ export default function InvestmentsPage() {
     return (
       <div className="max-w-xl mx-auto my-12 bg-white rounded-3xl border border-slate-200 p-8 text-center shadow-sm">
         <Wallet className="w-10 h-10 text-teal-600 mx-auto mb-3" />
-        <h2 className="text-xl font-extrabold text-slate-900 mb-2">
-          {lang === 'vi' ? 'Vui lòng đăng nhập' : 'Sign In Required'}
-        </h2>
-        <p className="text-sm text-slate-600">
-          {lang === 'vi'
-            ? 'Hãy đăng nhập tài khoản Nhà đầu tư (INVESTOR) để xem danh mục cổ phần và rút lợi tức ERC-4626.'
-            : 'Please sign in as an INVESTOR to view positions and claim ERC-4626 dividends.'}
-        </p>
+        <h2 className="text-xl font-extrabold text-slate-900 mb-2">{c.signInTitle}</h2>
+        <p className="text-sm text-slate-600">{c.signInDesc}</p>
       </div>
     );
   }
@@ -117,16 +175,12 @@ export default function InvestmentsPage() {
         </div>
       )}
 
-      {/* Top Layout matching Investments Prototype (image35.jpeg) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
-        {/* Left 8 Cols: Featured Yield Pools + Active Positions */}
         <div className="xl:col-span-8 space-y-6">
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <Zap className="w-5 h-5 text-amber-500" />
-              <h1 className="text-xl font-extrabold text-slate-900">
-                {lang === 'vi' ? 'Các Bể Khai thác Lợi tức Đội xe (Featured Yield Pools)' : 'Featured Yield Pools'}
-              </h1>
+              <Zap className="w-5 h-5 text-amber-500" aria-hidden="true" />
+              <h1 className="text-xl font-extrabold text-slate-900">{c.poolsTitle}</h1>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -137,12 +191,14 @@ export default function InvestmentsPage() {
                 >
                   <div>
                     <div className={`w-12 h-1.5 rounded-full ${poolBarColors[idx % 3]} mb-4`} />
-                    <h3 className="text-lg font-extrabold text-slate-900 leading-snug">{p.title}</h3>
+                    <h2 className="text-base font-extrabold text-slate-900 leading-snug">
+                      {c.poolNames[p.segment] || p.title}
+                    </h2>
                     <div className="mt-4">
-                      <div className="flex items-baseline justify-between text-xs font-bold">
-                        <span className="text-slate-400 uppercase">EST. YIELD</span>
-                        <span className="text-teal-700 text-sm font-extrabold tabular-nums">
-                          {p.avgApr}% APR
+                      <div className="flex items-baseline justify-between gap-2 text-xs font-bold">
+                        <span className="text-[10px] text-slate-600 uppercase">{c.estYield}</span>
+                        <span className="text-teal-800 text-sm font-extrabold tabular-nums">
+                          {p.avgApr}% {c.aprUnit}
                         </span>
                       </div>
                       <div className="w-full h-1.5 rounded-full bg-slate-100 mt-2 overflow-hidden">
@@ -155,26 +211,30 @@ export default function InvestmentsPage() {
                   </div>
 
                   <div>
-                    <div className="flex items-center justify-between text-xs mb-3">
+                    <div className="flex items-center justify-between gap-2 text-xs mb-3">
                       <div>
-                        <div className="text-[10px] font-bold text-slate-400 uppercase">LIQUIDITY</div>
-                        <div className="text-base font-extrabold text-slate-900 tabular-nums">
+                        <div className="text-[10px] font-bold text-slate-600 uppercase">
+                          {c.liquidity}
+                        </div>
+                        <div className="text-sm font-extrabold text-slate-900 tabular-nums">
                           {formatVndCompact(p.liquidity, lang)}
                         </div>
                       </div>
-                      <div className="text-right">
-                        <div className="text-[10px] font-bold text-slate-400 uppercase">VEHICLES</div>
-                        <div className="text-base font-extrabold text-slate-900 tabular-nums">
+                      <div className="text-right shrink-0">
+                        <div className="text-[10px] font-bold text-slate-600 uppercase">
+                          {c.vehicles}
+                        </div>
+                        <div className="text-sm font-extrabold text-slate-900 tabular-nums">
                           {p.vehicleCount}
                         </div>
                       </div>
                     </div>
                     <Link
                       to="/marketplace"
-                      className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold uppercase tracking-wider transition"
+                      className="inline-flex items-center justify-center gap-1.5 w-full min-h-[44px] sm:min-h-[38px] py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold uppercase tracking-wider transition"
                     >
-                      <span>OPEN POOL</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <span>{c.openPool}</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
@@ -182,18 +242,13 @@ export default function InvestmentsPage() {
             </div>
           </div>
 
-          {/* Itemized ERC-3643 Holdings & ERC-4626 Vaults */}
           <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm">
             <h2 className="text-base font-extrabold text-slate-900 mb-4">
-              {lang === 'vi'
-                ? `Chi tiết Vị thế Cổ phần Đang nắm giữ (${positions.length})`
-                : `Active ERC-3643 Share Positions (${positions.length})`}
+              {c.positionsTitle(positions.length)}
             </h2>
             {positions.length === 0 ? (
-              <div className="p-6 text-center bg-slate-50 rounded-2xl text-xs text-slate-500">
-                {lang === 'vi'
-                  ? 'Bạn chưa sở hữu cổ phần phương tiện nào. Hãy truy cập Sàn Giao dịch để đầu tư!'
-                  : 'No active positions yet. Visit the Marketplace to invest in ERC-3643 vehicle shares!'}
+              <div className="p-6 text-center bg-slate-50 rounded-2xl text-xs text-slate-600">
+                {c.emptyPositions}
               </div>
             ) : (
               <div className="space-y-3">
@@ -203,7 +258,7 @@ export default function InvestmentsPage() {
                     className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-xs font-extrabold px-2 py-0.5 rounded bg-navy-900 text-teal-300">
                           {pos.tokenSymbol}
                         </span>
@@ -214,9 +269,9 @@ export default function InvestmentsPage() {
                           {pos.vehicleName}
                         </Link>
                       </div>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Sở hữu: <strong>{pos.tokenBalance.toLocaleString()}</strong> /{' '}
-                        {pos.totalSupply.toLocaleString()} cổ phần ({pos.ownershipPct}%) · Vault ERC-4626:{' '}
+                      <p className="text-xs text-slate-600 mt-1">
+                        {c.ownedPrefix} <strong>{pos.tokenBalance.toLocaleString()}</strong> /{' '}
+                        {pos.totalSupply.toLocaleString()} {c.sharesUnit} ({pos.ownershipPct}%) · Vault ERC-4626:{' '}
                         <code className="font-mono text-[11px]">
                           {pos.vaultAddress?.slice(0, 10)}...
                         </code>
@@ -225,13 +280,17 @@ export default function InvestmentsPage() {
 
                     <div className="flex items-center gap-5 shrink-0">
                       <div className="text-right">
-                        <div className="text-[10px] font-bold uppercase text-slate-600">INVESTED</div>
+                        <div className="text-[10px] font-bold uppercase text-slate-600">
+                          {c.invested}
+                        </div>
                         <div className="text-sm font-extrabold text-slate-900 tabular-nums">
                           {formatVnd(pos.investedUsd)}
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-[10px] font-bold uppercase text-teal-700">CLAIMABLE</div>
+                        <div className="text-[10px] font-bold uppercase text-teal-700">
+                          {c.claimable}
+                        </div>
                         <div className="text-sm font-extrabold text-teal-800 tabular-nums">
                           +{formatVnd(pos.claimableUsd)}
                         </div>
@@ -244,40 +303,39 @@ export default function InvestmentsPage() {
           </div>
         </div>
 
-        {/* Right 4 Cols: My Portfolio Summary Card matching image35.jpeg */}
         <div className="xl:col-span-4 bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm space-y-6">
           <div className="flex items-center gap-2">
-            <PieChart className="w-5 h-5 text-teal-600" />
-            <h2 className="text-lg font-extrabold text-slate-900">My Portfolio</h2>
+            <PieChart className="w-5 h-5 text-teal-600" aria-hidden="true" />
+            <h2 className="text-lg font-extrabold text-slate-900">{c.portfolioTitle}</h2>
           </div>
 
           <div className="text-center py-2">
-            <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
-              TOTAL INVESTED
+            <div className="text-[11px] font-bold uppercase tracking-widest text-slate-600">
+              {c.totalInvested}
             </div>
             <div className="text-3xl font-black text-slate-900 mt-1 tabular-nums">
               {formatVndCompact(summary.totalInvestedUsd, lang)}
             </div>
             <div className="text-xs font-bold text-teal-700 mt-1.5 tabular-nums">
-              ↗ +{formatVnd(summary.totalClaimedUsd + summary.totalClaimableUsd)} {lang === 'vi' ? 'Tổng cổ tức' : 'Total Yield'}
+              ↗ +{formatVnd(summary.totalClaimedUsd + summary.totalClaimableUsd)} {c.totalYield}
             </div>
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <div className="px-4 py-3 rounded-xl bg-slate-50 flex items-center justify-between">
-              <span className="text-slate-600 font-medium">{lang === 'vi' ? 'Đã rút' : 'Claimed earnings'}</span>
+            <div className="px-4 py-3 rounded-xl bg-slate-50 flex items-center justify-between gap-2">
+              <span className="text-slate-600 font-medium">{c.claimedEarnings}</span>
               <strong className="text-slate-900 font-extrabold tabular-nums">
                 {formatVnd(summary.totalClaimedUsd)}
               </strong>
             </div>
-            <div className="px-4 py-3 rounded-xl bg-slate-50 flex items-center justify-between">
-              <span className="text-slate-600 font-medium">{lang === 'vi' ? 'Xe đang nắm giữ' : 'Active positions'}</span>
+            <div className="px-4 py-3 rounded-xl bg-slate-50 flex items-center justify-between gap-2">
+              <span className="text-slate-600 font-medium">{c.activePositions}</span>
               <strong className="text-slate-900 font-extrabold tabular-nums">
-                {summary.activePositions} {lang === 'vi' ? 'xe' : 'vehicles'}
+                {summary.activePositions} {c.vehiclesUnit}
               </strong>
             </div>
-            <div className="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
-              <span className="text-emerald-900 font-bold">{lang === 'vi' ? 'Cổ tức chờ rút (ERC-4626)' : 'Claimable rewards (ERC-4626)'}</span>
+            <div className="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
+              <span className="text-emerald-900 font-bold">{c.claimableRewards}</span>
               <strong className="text-emerald-800 font-extrabold text-sm tabular-nums">
                 {formatVnd(summary.totalClaimableUsd)}
               </strong>
@@ -288,13 +346,9 @@ export default function InvestmentsPage() {
             type="button"
             disabled={claiming || summary.totalClaimableUsd <= 0}
             onClick={handleWithdrawEarnings}
-            className="w-full py-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white text-xs font-extrabold uppercase tracking-widest transition shadow-sm"
+            className="w-full min-h-[44px] py-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white text-xs font-extrabold uppercase tracking-widest transition shadow-sm"
           >
-            {claiming
-              ? 'Claiming from DividendVault...'
-              : lang === 'vi'
-              ? 'RÚT CỔ TỨC VỀ VÍ (WITHDRAW EARNINGS)'
-              : 'WITHDRAW EARNINGS'}
+            {claiming ? c.withdrawingBtn : c.withdrawBtn}
           </button>
         </div>
       </div>

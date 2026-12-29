@@ -14,6 +14,7 @@ import {
   getProvider,
   loadContractArtifact,
 } from '../services/blockchain.service.js';
+import { formatVnd, toVnd } from '../utils/currency.js';
 
 const router = Router();
 
@@ -342,12 +343,13 @@ router.post('/marketplace/invest', authenticateJWT, authorizeRoles('INVESTOR', '
 
     return res.status(200).json({
       success: true,
-      message: `Đầu tư thành công ${shareAmount.toLocaleString()} cổ phần ${tokenRecord.tokenSymbol} ($${totalCost.toLocaleString()}) trên mạng EVM!`,
+      message: `Đầu tư thành công ${shareAmount.toLocaleString('vi-VN')} cổ phần ${tokenRecord.tokenSymbol} (${formatVnd(totalCost)}) trên mạng EVM!`,
       data: {
         transaction_id: txRecord.id,
         blockchain_tx_hash: receipt.hash,
         shares_purchased: shareAmount,
         total_paid_usd: totalCost,
+        total_paid_vnd: toVnd(totalCost),
       },
     });
   } catch (err) {

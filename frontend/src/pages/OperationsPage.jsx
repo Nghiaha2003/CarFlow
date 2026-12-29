@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Wrench, PlusCircle, CheckCircle2, AlertCircle, Gauge } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
-import { formatVnd, formatVndCompact } from '../lib/currency';
+import { formatVnd, formatVndCompact, vndToUsd } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -16,8 +16,8 @@ export default function OperationsPage() {
   const [assetId, setAssetId] = useState('');
   const [operationStatus, setOperationStatus] = useState('COMPLETED_SHIFT');
   const [mileage, setMileage] = useState('315');
-  const [revenue, setRevenue] = useState('340');
-  const [cost, setCost] = useState('55');
+  const [revenue, setRevenue] = useState('8500000');
+  const [cost, setCost] = useState('1375000');
   const [note, setNote] = useState('Khai thác ca ngày hợp đồng đưa đón chuyên gia + phí sạc trạm 150kW.');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
@@ -69,8 +69,8 @@ export default function OperationsPage() {
           asset_id: assetId,
           operation_status: operationStatus,
           mileage: Number(mileage),
-          revenue: Number(revenue),
-          cost: Number(cost),
+          revenue: vndToUsd(revenue),
+          cost: vndToUsd(cost),
           note,
         }),
       });
@@ -215,11 +215,11 @@ export default function OperationsPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                {lang === 'vi' ? 'Doanh thu cuốc xe (USD gốc) *' : 'Gross Revenue (USD base) *'}
+                {lang === 'vi' ? 'Doanh thu cuốc xe (VNĐ) *' : 'Gross Revenue (VNĐ) *'}
               </label>
               <input
                 type="number"
-                step="0.01"
+                step="10000"
                 required
                 min="0"
                 value={revenue}
@@ -227,16 +227,16 @@ export default function OperationsPage() {
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-emerald-700 tabular-nums"
               />
               <span className="block text-[10px] text-slate-600 mt-1 tabular-nums">
-                ≈ {formatVnd(revenue)}
+                {Number(revenue || 0).toLocaleString('vi-VN')} VNĐ
               </span>
             </div>
             <div>
               <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                {lang === 'vi' ? 'Chi phí sạc / cầu đường (USD gốc) *' : 'Operating Cost (USD base) *'}
+                {lang === 'vi' ? 'Chi phí sạc / cầu đường (VNĐ) *' : 'Operating Cost (VNĐ) *'}
               </label>
               <input
                 type="number"
-                step="0.01"
+                step="10000"
                 required
                 min="0"
                 value={cost}
@@ -244,7 +244,7 @@ export default function OperationsPage() {
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-rose-700 tabular-nums"
               />
               <span className="block text-[10px] text-slate-600 mt-1 tabular-nums">
-                ≈ {formatVnd(cost)}
+                {Number(cost || 0).toLocaleString('vi-VN')} VNĐ
               </span>
             </div>
           </div>
@@ -256,7 +256,7 @@ export default function OperationsPage() {
                 : 'Net Yield auto-deposited to ERC-4626 Vault:'}
             </span>
             <strong className="text-sm font-extrabold text-teal-800 tabular-nums">
-              {formatVnd(previewNet)}
+              {Math.round(previewNet).toLocaleString('vi-VN')} VNĐ
             </strong>
           </div>
 

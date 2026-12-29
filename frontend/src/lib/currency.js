@@ -6,13 +6,19 @@ export function toVnd(usdAmount) {
   return Math.round(num * USD_TO_VND);
 }
 
-// Full VNĐ formatting for transaction values & share unit prices (e.g. 250.000 ₫)
-export function formatVnd(usdAmount) {
-  const vnd = toVnd(usdAmount);
-  return `${vnd.toLocaleString('vi-VN')} ₫`;
+export function vndToUsd(vndAmount) {
+  const num = Number(vndAmount);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  return Number((num / USD_TO_VND).toFixed(2));
 }
 
-// Compact VNĐ formatting for cards, KPI tiles & chart axes (e.g. 1,7 tỷ ₫ / 503,8 triệu ₫)
+// Full VNĐ formatting (e.g. 250.000 VNĐ)
+export function formatVnd(usdAmount) {
+  const vnd = toVnd(usdAmount);
+  return `${vnd.toLocaleString('vi-VN')} VNĐ`;
+}
+
+// Compact VNĐ formatting for cards, KPI tiles & chart axes (e.g. 1,7 tỷ VNĐ / 503,8 tr VNĐ)
 export function formatVndCompact(usdAmount, lang = 'vi') {
   const vnd = toVnd(usdAmount);
   const abs = Math.abs(vnd);
@@ -26,13 +32,13 @@ export function formatVndCompact(usdAmount, lang = 'vi') {
 
   if (abs >= 1_000_000_000) {
     return lang === 'vi'
-      ? `${sign}${fmt(abs / 1_000_000_000, 2)} tỷ ₫`
-      : `${sign}${fmt(abs / 1_000_000_000, 2)}B ₫`;
+      ? `${sign}${fmt(abs / 1_000_000_000, 2)} tỷ VNĐ`
+      : `${sign}${fmt(abs / 1_000_000_000, 2)}B VNĐ`;
   }
   if (abs >= 1_000_000) {
     return lang === 'vi'
-      ? `${sign}${fmt(abs / 1_000_000, 1)} tr ₫`
-      : `${sign}${fmt(abs / 1_000_000, 1)}M ₫`;
+      ? `${sign}${fmt(abs / 1_000_000, 1)} tr VNĐ`
+      : `${sign}${fmt(abs / 1_000_000, 1)}M VNĐ`;
   }
-  return `${sign}${abs.toLocaleString('vi-VN')} ₫`;
+  return `${sign}${abs.toLocaleString('vi-VN')} VNĐ`;
 }

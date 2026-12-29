@@ -11,6 +11,7 @@ import {
   getCoreContractInstances,
   loadContractArtifact,
 } from '../services/blockchain.service.js';
+import { toVnd } from '../utils/currency.js';
 
 const router = Router();
 
@@ -351,7 +352,7 @@ router.post('/reports/generate', authenticateJWT, async (req, res) => {
           vehicleName: a.vehicleName,
           segment: a.vehicleSegment,
           licensePlate: a.licensePlate,
-          valuationUsd: a.estimatedValue,
+          valuationVnd: toVnd(a.estimatedValue),
           targetApr: a.targetApr,
           status: a.tokenizationStatus,
           erc3643Contract: a.tokens?.[0]?.contractAddress || 'N/A',
@@ -375,7 +376,7 @@ router.post('/reports/generate', authenticateJWT, async (req, res) => {
         tokenSymbol: tx.assetToken?.tokenSymbol,
         recipient: isAdmin || tx.toUser?.id === req.user.id ? tx.toUser?.email : formatPublicActor(tx.toUser),
         amount: tx.tokenAmount,
-        totalValueUsd: tx.totalValue,
+        totalValueVnd: toVnd(tx.totalValue),
         txHash: tx.blockchainTxHash,
         createdAt: tx.createdAt,
       }));
@@ -397,9 +398,9 @@ router.post('/reports/generate', authenticateJWT, async (req, res) => {
         assetCode: o.asset?.assetCode,
         operator: isAdmin || o.operator?.id === req.user.id ? o.operator?.fullName : formatPublicActor(o.operator),
         mileageKm: o.mileage,
-        revenueUsd: o.revenue,
-        costUsd: o.cost,
-        netProfitUsd: o.netProfit,
+        revenueVnd: toVnd(o.revenue),
+        costVnd: toVnd(o.cost),
+        netProfitVnd: toVnd(o.netProfit),
         recordedAt: o.recordedAt,
       }));
     }

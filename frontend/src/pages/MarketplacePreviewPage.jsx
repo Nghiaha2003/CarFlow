@@ -169,9 +169,9 @@ export default function MarketplacePreviewPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div>
+        <div className="shrink-0">
           <h1 className="text-2xl font-extrabold text-slate-900 mt-1">{c.title}</h1>
-          <p className="text-sm text-slate-600 mt-0.5">{c.subtitle}</p>
+          <p className="text-sm text-slate-600 mt-0.5 sm:whitespace-nowrap">{c.subtitle}</p>
         </div>
 
         {/* Search & Segment Filter Pills */}

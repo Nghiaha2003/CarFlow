@@ -6,6 +6,7 @@ import {
   getCoreContractInstances,
   loadContractArtifact,
 } from '../services/blockchain.service.js';
+import { formatVnd } from '../utils/currency.js';
 
 const router = Router();
 
@@ -185,7 +186,7 @@ router.post(
       return res.status(201).json({
         success: true,
         message: vaultTxHash
-          ? `Đã lưu nhật ký vận hành & tự động nạp $${netProfit.toFixed(2)} lợi nhuận ròng vào hợp đồng DividendVault (ERC-4626)!`
+          ? `Đã lưu nhật ký vận hành & tự động nạp ${formatVnd(netProfit)} lợi nhuận ròng vào hợp đồng DividendVault (ERC-4626)!`
           : 'Cập nhật dữ liệu vận hành thành công.',
         data: {
           record_id: record.id,
@@ -373,8 +374,9 @@ router.post('/investments/claim-yield', authenticateJWT, authorizeRoles('INVESTO
 
     return res.json({
       success: true,
-      message: `Đã rút thành công $${totalClaimedNow.toFixed(2)} cổ tức từ hợp đồng DividendVault (ERC-4626) về ví ${user.walletAddress.slice(0, 8)}...!`,
+      message: `Đã rút thành công ${formatVnd(totalClaimedNow)} cổ tức từ hợp đồng DividendVault (ERC-4626) về ví ${user.walletAddress.slice(0, 8)}...!`,
       claimedUsd: Number(totalClaimedNow.toFixed(2)),
+      claimedVnd: Math.round(totalClaimedNow * 25000),
       txHashes,
     });
   } catch (err) {

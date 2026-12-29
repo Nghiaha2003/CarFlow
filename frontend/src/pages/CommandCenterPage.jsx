@@ -16,7 +16,7 @@ import { useAuth } from '../context/AuthContext';
 const COPY = {
   vi: {
     chartTitle: 'Xu hướng Doanh thu & Hiệu suất Lợi tức',
-    chartSub: 'Doanh thu khai thác đội xe theo tháng và lợi tức quy đổi năm.',
+    chartSub: 'Doanh thu khai thác đội xe theo tháng (VNĐ) và lợi tức quy đổi năm.',
     tabs: {
       revenue: 'DOANH THU',
       yieldPct: 'LỢI TỨC',
@@ -72,7 +72,7 @@ const COPY = {
   },
   en: {
     chartTitle: 'Revenue and Yield Trend',
-    chartSub: 'Monthly lease revenue and implied annual yield.',
+    chartSub: 'Monthly lease revenue (VNĐ) and implied annual yield.',
     tabs: {
       revenue: 'REVENUE',
       yieldPct: 'YIELD',
@@ -336,7 +336,7 @@ export default function CommandCenterPage() {
                 const tickVal = maxVal * ratio;
                 const formatted =
                   metric === 'revenue'
-                    ? formatVndCompact(tickVal, lang).replace(' ₫', '')
+                    ? formatVndCompact(tickVal, lang).replace(' VNĐ', '')
                     : `${Math.round(tickVal)}%`;
                 return (
                   <g key={idx}>
