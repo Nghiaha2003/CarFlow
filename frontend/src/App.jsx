@@ -18,6 +18,10 @@ const OperationsPage = lazy(() => import('./pages/OperationsPage'));
 const TransfersPage = lazy(() => import('./pages/TransfersPage'));
 const ReportsAuditPage = lazy(() => import('./pages/ReportsAuditPage'));
 const AdminStudioPage = lazy(() => import('./pages/AdminStudioPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const TermsPage = lazy(() => import('./pages/TermsPage'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
 
 function PageFallback() {
   return <div className="h-64 rounded-3xl bg-white border border-slate-200 animate-pulse" />;
@@ -31,6 +35,38 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/" element={<LandingPage />} />
+            <Route
+              path="/about"
+              element={
+                <Suspense fallback={<PageFallback />}>
+                  <AboutPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/terms"
+              element={
+                <Suspense fallback={<PageFallback />}>
+                  <TermsPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/privacy"
+              element={
+                <Suspense fallback={<PageFallback />}>
+                  <PrivacyPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/contact"
+              element={
+                <Suspense fallback={<PageFallback />}>
+                  <ContactPage />
+                </Suspense>
+              }
+            />
             <Route
               path="/*"
               element={

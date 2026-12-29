@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
+import Footer from './Footer';
 
 export default function Layout({ children }) {
   const { lang, setLang, t } = useLanguage();
@@ -356,6 +357,8 @@ export default function Layout({ children }) {
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
           {children}
         </main>
+
+        <Footer variant="compact" />
       </div>
     </div>
   );
