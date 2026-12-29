@@ -355,7 +355,7 @@ export default function LoginPage() {
             </div>
           </form>
 
-          <div className="px-8 py-4 bg-[#131C31]/70 border-t border-slate-800/80 text-center text-xs text-slate-400">
+          <div className="px-8 py-4 bg-navy-800/70 border-t border-white/10 text-center text-xs text-slate-300">
             {mode === 'login' ? (
               <>
                 {lang === 'vi' ? 'Chưa có tài khoản CarFlow?' : "Don't have an account?"}{' '}

@@ -151,15 +151,15 @@ export default function Layout({ children }) {
                 className={({ isActive }) =>
                   `group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
                     isActive
-                      ? 'bg-white text-navy-950 shadow-sm'
-                      : 'text-slate-400 hover:bg-white hover:text-navy-950'
+                      ? 'bg-white/10 text-white ring-1 ring-white/15 border-l-2 border-teal-400 shadow-sm'
+                      : 'text-slate-300 hover:bg-white/5 hover:text-white'
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
                     <span className="flex items-center gap-3">
-                      <Icon className={`w-4 h-4 ${isActive ? 'text-teal-600' : 'text-slate-500 group-hover:text-teal-600'}`} />
+                      <Icon className={`w-4 h-4 ${isActive ? 'text-teal-400' : 'text-slate-400 group-hover:text-teal-300'}`} />
                       <span>{item.label}</span>
                     </span>
                     {item.badge && (
@@ -201,7 +201,7 @@ export default function Layout({ children }) {
           <button
             type="button"
             onClick={handleWalletAction}
-            className="w-full py-2 px-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-navy-950 text-xs font-bold tracking-wide transition flex items-center justify-center gap-1.5"
+            className="w-full py-2 px-3 rounded-xl bg-teal-700 hover:bg-teal-600 border border-teal-500/40 text-white text-xs font-bold tracking-wide transition flex items-center justify-center gap-1.5"
           >
             <span>{activeWallet ? (lang === 'vi' ? 'Đổi Ví Web3' : 'Manage Wallet') : `+ ${t.connectWallet}`}</span>
           </button>
@@ -211,7 +211,7 @@ export default function Layout({ children }) {
   );
 
   return (
-    <div className="min-h-screen flex bg-slate-50">
+    <div className="min-h-screen flex bg-slate-100">
       <aside
         className={`hidden lg:block lg:sticky lg:top-0 lg:h-screen shrink-0 overflow-hidden transition-all duration-300 ${
           sidebarCollapsed ? 'w-0' : 'w-[264px]'
@@ -345,7 +345,7 @@ export default function Layout({ children }) {
             ) : (
               <Link
                 to="/login"
-                className="min-h-[44px] sm:min-h-[36px] whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-brand-blue hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition"
+                className="min-h-[44px] sm:min-h-[36px] whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-bold shadow-sm transition"
               >
                 <LogIn className="w-4 h-4 shrink-0" />
                 <span>{lang === 'vi' ? 'Đăng nhập' : 'Sign In'}</span>

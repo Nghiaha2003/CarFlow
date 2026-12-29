@@ -215,6 +215,17 @@ export default function AdminStudioPage() {
 
   return (
     <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-extrabold text-slate-900">
+          {lang === 'vi' ? 'Admin Studio — Quản trị Hệ thống' : 'Admin Studio'}
+        </h1>
+        <p className="text-sm text-slate-600 mt-0.5">
+          {lang === 'vi'
+            ? 'Kiểm duyệt hồ sơ xe, phát hành hợp đồng ERC-3643, xác thực KYC và phân công vận hành.'
+            : 'Review vehicle dossiers, deploy ERC-3643 contracts, manage KYC, and assign operators.'}
+        </p>
+      </div>
+
       <div className="bg-white rounded-2xl border border-slate-200/90 p-2 inline-flex flex-wrap gap-2 shadow-sm">
         {tabs.map(({ id, icon: Icon, label }) => {
           const active = tab === id;

@@ -1,6 +1,12 @@
-import React from 'react';
-import { CheckCircle2, Activity, Cpu } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { CheckCircle2, Activity, Cpu, Copy, Check, Plus } from 'lucide-react';
 import { formatVnd, formatVndCompact } from '../../lib/currency';
+
+function shortAddr(addr) {
+  if (!addr || addr.length < 14) return addr || '-';
+  return `${addr.slice(0, 8)}...${addr.slice(-6)}`;
+}
 
 export default function OnboardingTab({
   lang,
@@ -10,22 +16,38 @@ export default function OnboardingTab({
   busyId,
   onApprove,
 }) {
+  const [copiedKey, setCopiedKey] = useState(null);
+
+  const handleCopy = (key, value) => {
+    if (!value) return;
+    navigator.clipboard?.writeText(value).catch(() => {});
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 1500);
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div className="lg:col-span-8 space-y-5">
         {pendingAssets.length === 0 ? (
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-8 text-center">
-            <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-2" />
-            <h3 className="text-base font-extrabold text-slate-900">
+          <div className="bg-white rounded-3xl border border-slate-200/90 p-8 text-center shadow-sm">
+            <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-2.5" aria-hidden="true" />
+            <h2 className="text-base font-extrabold text-slate-900">
               {lang === 'vi'
                 ? 'Tất cả hồ sơ xe chờ duyệt đã được Token hóa!'
                 : 'All pending vehicles have been tokenized on-chain!'}
-            </h3>
-            <p className="text-xs text-slate-600 mt-1">
+            </h2>
+            <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto">
               {lang === 'vi'
-                ? 'Bạn có thể sang mục "Hồ sơ Tài sản Xe" để khai báo thêm phương tiện mới và quay lại đây bấm đúc ERC-3643.'
-                : 'Declare a new vehicle in Vehicle Onboarding to test live ERC-3643 contract deployment.'}
+                ? 'Bạn có thể sang mục "Hồ sơ Tài sản Xe" để khai báo thêm phương tiện mới rồi quay lại đây phê duyệt đúc cổ phần ERC-3643.'
+                : 'Declare a new vehicle in Vehicle Onboarding and return here to deploy its ERC-3643 contracts.'}
             </p>
+            <Link
+              to="/my-vehicles"
+              className="mt-4 inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition"
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>{lang === 'vi' ? 'Khai báo xe mới' : 'Register New Vehicle'}</span>
+            </Link>
           </div>
         ) : (
           pendingAssets.map((asset) => (
@@ -134,29 +156,60 @@ export default function OnboardingTab({
         )}
 
         <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm">
-          <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-600 mb-3">
+          <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-600 mb-3">
             {lang === 'vi'
               ? `Phương tiện đã Token hóa trên EVM (${tokenizedAssets.length})`
               : `Live On-Chain Tokenized Fleet (${tokenizedAssets.length})`}
-          </h3>
+          </h2>
           <div className="space-y-2.5">
             {tokenizedAssets.map((a) => {
               const tk = a.tokens?.[0];
+              const shareKey = `share-${a.id}`;
+              const vaultKey = `vault-${a.id}`;
               return (
                 <div
                   key={a.id}
-                  className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                  className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
                 >
-                  <div className="min-w-0">
-                    <span className="font-extrabold text-slate-900">{a.vehicleName}</span>{' '}
-                    <span className="text-slate-600">({a.assetCode})</span>
+                  <div className="min-w-0 space-y-1">
+                    <div>
+                      <span className="font-extrabold text-slate-900">{a.vehicleName}</span>{' '}
+                      <span className="text-slate-600 font-semibold">({a.assetCode})</span>
+                    </div>
                     {tk && (
-                      <div className="font-mono text-[11px] text-slate-600 mt-0.5 truncate">
-                        ERC-3643: {tk.contractAddress} · Vault: {tk.vaultAddress}
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-600">
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(shareKey, tk.contractAddress)}
+                          title={tk.contractAddress}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-teal-600 text-slate-700 transition"
+                        >
+                          <span>ERC-3643: {shortAddr(tk.contractAddress)}</span>
+                          {copiedKey === shareKey ? (
+                            <Check className="w-3 h-3 text-emerald-600" aria-hidden="true" />
+                          ) : (
+                            <Copy className="w-3 h-3 text-slate-500" aria-hidden="true" />
+                          )}
+                        </button>
+                        {tk.vaultAddress && (
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(vaultKey, tk.vaultAddress)}
+                            title={tk.vaultAddress}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-teal-600 text-slate-700 transition"
+                          >
+                            <span>Vault: {shortAddr(tk.vaultAddress)}</span>
+                            {copiedKey === vaultKey ? (
+                              <Check className="w-3 h-3 text-emerald-600" aria-hidden="true" />
+                            ) : (
+                              <Copy className="w-3 h-3 text-slate-500" aria-hidden="true" />
+                            )}
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold shrink-0">
+                  <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold shrink-0 self-start sm:self-center">
                     {tk ? `${tk.totalSupply.toLocaleString()} ${tk.tokenSymbol}` : 'TOKENIZED'}
                   </span>
                 </div>
@@ -168,10 +221,10 @@ export default function OnboardingTab({
 
       <div className="lg:col-span-4 space-y-5">
         <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm space-y-3.5">
-          <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-800 flex items-center gap-2">
-            <Activity className="w-4 h-4 text-teal-600" />
+          <h2 className="text-xs font-extrabold uppercase tracking-widest text-slate-800 flex items-center gap-2">
+            <Activity className="w-4 h-4 text-teal-700" aria-hidden="true" />
             <span>{lang === 'vi' ? 'TRẠNG THÁI HỆ THỐNG' : 'PIPELINE STATS'}</span>
-          </h3>
+          </h2>
           {[
             { label: lang === 'vi' ? 'Đối chiếu VIN' : 'VIN verification', status: lang === 'vi' ? 'HOÀN TẤT' : 'COMPLETE', color: 'text-emerald-700' },
             { label: lang === 'vi' ? 'Hồ sơ IPFS' : 'Title document IPFS', status: lang === 'vi' ? 'SẴN SÀNG' : 'READY', color: 'text-teal-700' },
@@ -180,7 +233,7 @@ export default function OnboardingTab({
           ].map((row) => (
             <div
               key={row.label}
-              className="px-4 py-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs"
+              className="px-4 py-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between text-xs"
             >
               <span className="font-semibold text-slate-700">{row.label}</span>
               <span className={`font-extrabold tracking-wider ${row.color}`}>{row.status}</span>
@@ -189,17 +242,39 @@ export default function OnboardingTab({
         </div>
 
         {coreContracts && (
-          <div className="bg-navy-900 text-white rounded-3xl p-6 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-teal-400 uppercase tracking-wider">
-              <Cpu className="w-4 h-4" />
+          <div className="bg-navy-900 text-white rounded-3xl border border-navy-700 p-6 space-y-3 shadow-sm">
+            <div className="flex items-center gap-2 text-xs font-bold text-teal-300 uppercase tracking-wider">
+              <Cpu className="w-4 h-4" aria-hidden="true" />
               <span>{lang === 'vi' ? 'HỢP ĐỒNG LÕI ĐÃ TRIỂN KHAI' : 'DEPLOYED CORE SMART CONTRACTS'}</span>
             </div>
-            {Object.entries(coreContracts).map(([name, addr]) => (
-              <div key={name} className="p-3 rounded-xl bg-white/5 border border-white/10">
-                <div className="text-[11px] font-bold text-slate-300">{name}</div>
-                <div className="text-[11px] font-mono text-teal-300 truncate mt-0.5">{addr}</div>
-              </div>
-            ))}
+            {Object.entries(coreContracts).map(([name, addr]) => {
+              const key = `core-${name}`;
+              return (
+                <div
+                  key={name}
+                  className="p-3 rounded-xl bg-navy-800/80 border border-white/10 flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold text-slate-200">{name}</div>
+                    <div className="text-[11px] font-mono text-teal-300 mt-0.5" title={addr}>
+                      {shortAddr(addr)}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={lang === 'vi' ? `Sao chép địa chỉ ${name}` : `Copy ${name} address`}
+                    onClick={() => handleCopy(key, addr)}
+                    className="min-w-[34px] min-h-[34px] rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-200 shrink-0 transition"
+                  >
+                    {copiedKey === key ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

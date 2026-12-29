@@ -26,7 +26,7 @@ export default function RequireRole({ allowedRoles, children }) {
         </p>
         <Link
           to="/login"
-          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-brand-blue hover:bg-blue-700 text-white text-sm font-bold transition"
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold transition"
         >
           <LogIn className="w-4 h-4" aria-hidden="true" />
           <span>{lang === 'vi' ? 'Tới trang Đăng nhập' : 'Go to Sign In'}</span>

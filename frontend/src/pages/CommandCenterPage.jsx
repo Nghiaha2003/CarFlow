@@ -397,7 +397,7 @@ export default function CommandCenterPage() {
                         if (e.key === 'ArrowLeft' && i > 0) setSelectedIdx(i - 1);
                         if (e.key === 'ArrowRight' && i < points.length - 1) setSelectedIdx(i + 1);
                       }}
-                      fill={isPointActive ? '#0B1120' : '#0F766E'}
+                      fill={isPointActive ? '#112240' : '#0F766E'}
                       stroke="#FFFFFF"
                       strokeWidth="2"
                       className="cursor-pointer focus:outline-none"
@@ -513,7 +513,7 @@ export default function CommandCenterPage() {
                 </h2>
                 <Link
                   to="/admin"
-                  className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-800 transition"
+                  className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-xs font-bold text-teal-900 transition"
                 >
                   {c.reviewLink}
                 </Link>
@@ -557,7 +557,7 @@ export default function CommandCenterPage() {
                 </h2>
                 <Link
                   to={isAdmin ? '/admin' : '/my-vehicles'}
-                  className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-800 transition"
+                  className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-xs font-bold text-teal-900 transition"
                 >
                   {isAdmin ? c.mintLink : c.myVehiclesLink}
                 </Link>
@@ -601,7 +601,7 @@ export default function CommandCenterPage() {
                 </h2>
                 <Link
                   to="/transfers"
-                  className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-800 transition"
+                  className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-xs font-bold text-teal-900 transition"
                 >
                   {c.allLink}
                 </Link>

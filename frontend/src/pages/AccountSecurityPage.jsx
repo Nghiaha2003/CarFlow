@@ -97,7 +97,7 @@ export default function AccountSecurityPage() {
         </p>
         <Link
           to="/login"
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-blue hover:bg-blue-700 text-white text-sm font-bold transition"
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold transition"
         >
           <LogIn className="w-4 h-4" />
           <span>{lang === 'vi' ? 'Đi tới Trang Đăng nhập / Đăng ký' : 'Go to Sign In / Register'}</span>
@@ -485,7 +485,7 @@ export default function AccountSecurityPage() {
               <button
                 type="submit"
                 disabled={busyProfile}
-                className="px-5 py-2.5 rounded-xl bg-brand-blue hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-bold transition"
+                className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-bold transition"
               >
                 {busyProfile
                   ? lang === 'vi'

@@ -321,7 +321,7 @@ export default function AssetDetailPage() {
                 </p>
                 <Link
                   to="/login"
-                  className="w-full min-h-[44px] py-3 rounded-xl bg-brand-blue hover:bg-blue-700 text-white text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center"
+                  className="w-full min-h-[44px] py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center"
                 >
                   {lang === 'vi' ? 'Tới trang Đăng nhập' : 'Go to Sign In'}
                 </Link>
