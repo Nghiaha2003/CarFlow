@@ -1,7 +1,18 @@
 import jwt from 'jsonwebtoken';
 import { prisma } from '../config/prisma.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'carflow_rwa_super_secret_jwt_key_change_in_prod_2026';
+function resolveJwtSecret() {
+  if (process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 16) {
+    return process.env.JWT_SECRET;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET (>= 16 characters) must be configured in production.');
+  }
+  // shortcut: dev fallback for zero-config local thesis demo, production throws above when JWT_SECRET is unset
+  return 'carflow_rwa_super_secret_jwt_key_change_in_prod_2026';
+}
+
+const JWT_SECRET = resolveJwtSecret();
 
 export function signToken(user) {
   return jwt.sign(

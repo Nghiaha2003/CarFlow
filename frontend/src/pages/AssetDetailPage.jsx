@@ -385,7 +385,9 @@ export default function AssetDetailPage() {
                   <Wallet className="w-4 h-4" />
                   <span>
                     {investing
-                      ? 'Executing ERC-3643 Transfer on EVM...'
+                      ? lang === 'vi'
+                        ? 'Đang thực thi giao dịch ERC-3643...'
+                        : 'Executing ERC-3643 transfer...'
                       : lang === 'vi'
                       ? 'Xác nhận Đầu tư Cổ phần On-chain'
                       : 'Confirm On-Chain Share Purchase'}

@@ -53,14 +53,21 @@ export default function MyVehiclesPage() {
       }
     } catch (err) {
       if (err.name !== 'AbortError' && !signal?.aborted) {
-        setFeedback({ type: 'error', text: err.message });
+        setFeedback({
+          type: 'error',
+          text:
+            err.message ||
+            (lang === 'vi'
+              ? 'Không thể tải danh sách hồ sơ xe. Vui lòng thử lại.'
+              : 'Failed to load vehicle records. Please try again.'),
+        });
       }
     } finally {
       if (!signal?.aborted) {
         setLoading(false);
       }
     }
-  }, [user]);
+  }, [user, lang]);
 
   useEffect(() => {
     const controller = new AbortController();

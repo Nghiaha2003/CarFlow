@@ -58,14 +58,21 @@ export default function AdminStudioPage() {
       }
     } catch (err) {
       if (err.name !== 'AbortError' && !signal?.aborted) {
-        setFeedback({ type: 'error', text: err.message });
+        setFeedback({
+          type: 'error',
+          text:
+            err.message ||
+            (lang === 'vi'
+              ? 'Không thể tải dữ liệu quản trị. Vui lòng kiểm tra kết nối máy chủ.'
+              : 'Failed to load admin overview. Please check server connection.'),
+        });
       }
     } finally {
       if (!signal?.aborted) {
         setLoading(false);
       }
     }
-  }, [user]);
+  }, [user, lang]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -370,7 +377,9 @@ export default function AdminStudioPage() {
                       className="flex-1 py-3.5 px-5 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-extrabold uppercase tracking-wider transition"
                     >
                       {busyId === asset.id
-                        ? 'Deploying ERC-3643 + ERC-4626 Contracts on EVM...'
+                        ? lang === 'vi'
+                          ? 'Đang triển khai hợp đồng ERC-3643 & ERC-4626...'
+                          : 'Deploying ERC-3643 & ERC-4626 contracts...'
                         : lang === 'vi'
                         ? 'Phê duyệt & Đúc Hợp đồng ERC-3643 + ERC-4626 On-chain'
                         : 'Approve & Deploy ERC-3643 + ERC-4626 On-Chain'}

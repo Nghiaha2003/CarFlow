@@ -82,7 +82,8 @@ router.get('/marketplace/assets', async (req, res) => {
 
     return res.json({ success: true, assets: filtered });
   } catch (err) {
-    return res.status(500).json({ success: false, message: err.message });
+    console.error('[Marketplace GET /assets]', err);
+    return res.status(500).json({ success: false, message: 'Không thể tải danh sách xe. Vui lòng thử lại.' });
   }
 });
 
@@ -266,79 +267,98 @@ router.post('/marketplace/invest', authenticateJWT, authorizeRoles('INVESTOR', '
       });
     }
 
-    const { admin, identityRegistry } = await getCoreContractInstances();
-    // Ensure investor wallet is registered on OnchainIdentityRegistry
-    const isVerifiedOnchain = await identityRegistry.isVerified(investor.walletAddress);
-    if (!isVerifiedOnchain) {
-      await (
-        await identityRegistry.registerIdentity(investor.walletAddress, ethers.id(`KYC_${investor.id}`))
-      ).wait();
+    // Atomically reserve availableSupply to prevent double-selling under concurrent requests
+    const reserved = await prisma.assetToken.updateMany({
+      where: {
+        id: tokenRecord.id,
+        availableSupply: { gte: shareAmount },
+      },
+      data: {
+        availableSupply: { decrement: shareAmount },
+      },
+    });
+    if (reserved.count === 0) {
+      return res.status(400).json({
+        success: false,
+        code: 'INSUFFICIENT_AVAILABLE_SHARES',
+        message: 'Số lượng cổ phần khả dụng vừa thay đổi và không còn đủ để mua.',
+      });
     }
 
-    const shareArt = loadContractArtifact('VehicleShareToken');
-    const shareContract = new ethers.Contract(tokenRecord.contractAddress, shareArt.abi, admin);
-
-    const tx = await shareContract.transfer(investor.walletAddress, BigInt(shareAmount));
-    const receipt = await tx.wait();
+    let receipt;
+    try {
+      const { admin, identityRegistry } = await getCoreContractInstances();
+      const isVerifiedOnchain = await identityRegistry.isVerified(investor.walletAddress);
+      if (!isVerifiedOnchain) {
+        await (
+          await identityRegistry.registerIdentity(investor.walletAddress, ethers.id(`KYC_${investor.id}`))
+        ).wait();
+      }
+      const shareArt = loadContractArtifact('VehicleShareToken');
+      const shareContract = new ethers.Contract(tokenRecord.contractAddress, shareArt.abi, admin);
+      const tx = await shareContract.transfer(investor.walletAddress, BigInt(shareAmount));
+      receipt = await tx.wait();
+    } catch (chainErr) {
+      await prisma.assetToken.update({
+        where: { id: tokenRecord.id },
+        data: { availableSupply: { increment: shareAmount } },
+      });
+      console.error('[Marketplace invest chain error]', chainErr);
+      return res.status(502).json({
+        success: false,
+        code: 'ONCHAIN_TRANSFER_FAILED',
+        message: 'Giao dịch trên chuỗi khối thất bại nên cổ phần đã được hoàn lại. Vui lòng thử lại.',
+      });
+    }
 
     const totalCost = shareAmount * tokenRecord.unitPrice;
 
-    await prisma.assetToken.update({
-      where: { id: tokenRecord.id },
-      data: { availableSupply: tokenRecord.availableSupply - shareAmount },
-    });
-
-    const existingHolding = await prisma.tokenHolding.findUnique({
-      where: {
-        investorId_assetTokenId: {
-          investorId: investor.id,
-          assetTokenId: tokenRecord.id,
+    const txRecord = await prisma.$transaction(async (tx) => {
+      await tx.tokenHolding.upsert({
+        where: {
+          investorId_assetTokenId: {
+            investorId: investor.id,
+            assetTokenId: tokenRecord.id,
+          },
         },
-      },
-    });
-
-    if (existingHolding) {
-      await prisma.tokenHolding.update({
-        where: { id: existingHolding.id },
-        data: { tokenBalance: existingHolding.tokenBalance + shareAmount },
-      });
-    } else {
-      await prisma.tokenHolding.create({
-        data: {
+        update: { tokenBalance: { increment: shareAmount } },
+        create: {
           investorId: investor.id,
           assetTokenId: tokenRecord.id,
           tokenBalance: shareAmount,
         },
       });
-    }
 
-    const txRecord = await prisma.tokenTransaction.create({
-      data: {
-        assetTokenId: tokenRecord.id,
-        fromUserId: null,
-        toUserId: investor.id,
-        transactionType: 'buy',
-        tokenAmount: shareAmount,
-        unitPrice: tokenRecord.unitPrice,
-        totalValue: totalCost,
-        blockchainTxHash: req.body.client_tx_hash || receipt.hash,
-        transactionStatus: 'success',
-      },
-    });
+      const createdTx = await tx.tokenTransaction.create({
+        data: {
+          assetTokenId: tokenRecord.id,
+          fromUserId: null,
+          toUserId: investor.id,
+          transactionType: 'buy',
+          tokenAmount: shareAmount,
+          unitPrice: tokenRecord.unitPrice,
+          totalValue: totalCost,
+          blockchainTxHash: req.body.client_tx_hash || receipt.hash,
+          transactionStatus: 'success',
+        },
+      });
 
-    await prisma.auditLog.create({
-      data: {
-        actorId: investor.id,
-        action: 'INVEST_ERC3643_SHARES',
-        entityType: 'transaction',
-        entityId: txRecord.id,
-        newValue: JSON.stringify({
-          assetCode: asset.assetCode,
-          shareAmount,
-          totalCost,
-          txHash: receipt.hash,
-        }),
-      },
+      await tx.auditLog.create({
+        data: {
+          actorId: investor.id,
+          action: 'INVEST_ERC3643_SHARES',
+          entityType: 'transaction',
+          entityId: createdTx.id,
+          newValue: JSON.stringify({
+            assetCode: asset.assetCode,
+            shareAmount,
+            totalCost,
+            txHash: receipt.hash,
+          }),
+        },
+      });
+
+      return createdTx;
     });
 
     return res.status(200).json({
@@ -353,10 +373,11 @@ router.post('/marketplace/invest', authenticateJWT, authorizeRoles('INVESTOR', '
       },
     });
   } catch (err) {
+    console.error('[Marketplace POST /invest]', err);
     return res.status(500).json({
       success: false,
       code: 'INVESTMENT_TX_FAILED',
-      message: err.message,
+      message: 'Không thể hoàn tất giao dịch đầu tư do lỗi hệ thống. Vui lòng thử lại.',
     });
   }
 });
@@ -409,15 +430,30 @@ router.post('/marketplace/transfer', authenticateJWT, authorizeRoles('INVESTOR',
       });
     }
 
-    await getCoreContractInstances();
-    const provider = getProvider();
-    const shareArt = loadContractArtifact('VehicleShareToken');
+    // Atomically reserve sender tokenBalance to prevent double-transfer under concurrent requests
+    const reserved = await prisma.tokenHolding.updateMany({
+      where: {
+        id: holding.id,
+        tokenBalance: { gte: qty },
+      },
+      data: {
+        tokenBalance: { decrement: qty },
+      },
+    });
+    if (reserved.count === 0) {
+      return res.status(400).json({
+        success: false,
+        code: 'INSUFFICIENT_BALANCE',
+        message: 'Số dư cổ phần của bạn không đủ để thực hiện chuyển nhượng.',
+      });
+    }
 
-    // Execute real on-chain transfer using demo key if available, or forceTransfer only if not demo wallet?
-    // Wait: if recipient is NOT KYC verified on-chain, BOTH transfer() and forceTransfer() enforce isVerified(to) and revert!
-    const senderPk = DEMO_WALLET_KEYS[(sender.walletAddress || '').toLowerCase()];
     let receipt;
     try {
+      await getCoreContractInstances();
+      const provider = getProvider();
+      const shareArt = loadContractArtifact('VehicleShareToken');
+      const senderPk = DEMO_WALLET_KEYS[(sender.walletAddress || '').toLowerCase()];
       if (senderPk) {
         const senderSigner = new ethers.Wallet(senderPk, provider);
         const shareAsSender = new ethers.Contract(holding.assetToken.contractAddress, shareArt.abi, senderSigner);
@@ -430,64 +466,74 @@ router.post('/marketplace/transfer', authenticateJWT, authorizeRoles('INVESTOR',
         receipt = await tx.wait();
       }
     } catch (chainErr) {
+      await prisma.tokenHolding.update({
+        where: { id: holding.id },
+        data: { tokenBalance: { increment: qty } },
+      });
+      console.error('[Marketplace transfer compliance revert]', chainErr);
       return res.status(403).json({
         success: false,
         code: 'ERC3643_COMPLIANCE_REVERTED',
         message: `Hợp đồng thông minh VehicleShareToken (ERC-3643) đã CHẶN giao dịch: Ví người nhận (${recipient.walletAddress.slice(0, 8)}...) chưa xác thực KYC ONCHAINID hoặc đang bị đóng băng!`,
-        detail: chainErr.message,
       });
     }
 
-    await prisma.tokenHolding.update({
-      where: { id: holding.id },
-      data: { tokenBalance: holding.tokenBalance - qty },
-    });
-
-    const recHolding = await prisma.tokenHolding.findUnique({
-      where: {
-        investorId_assetTokenId: {
-          investorId: recipient.id,
-          assetTokenId,
+    const txRec = await prisma.$transaction(async (tx) => {
+      await tx.tokenHolding.upsert({
+        where: {
+          investorId_assetTokenId: {
+            investorId: recipient.id,
+            assetTokenId,
+          },
         },
-      },
-    });
-    if (recHolding) {
-      await prisma.tokenHolding.update({
-        where: { id: recHolding.id },
-        data: { tokenBalance: recHolding.tokenBalance + qty },
-      });
-    } else {
-      await prisma.tokenHolding.create({
-        data: {
+        update: { tokenBalance: { increment: qty } },
+        create: {
           investorId: recipient.id,
           assetTokenId,
           tokenBalance: qty,
         },
       });
-    }
 
-    const txRec = await prisma.tokenTransaction.create({
-      data: {
-        assetTokenId,
-        fromUserId: sender.id,
-        toUserId: recipient.id,
-        transactionType: 'transfer',
-        tokenAmount: qty,
-        unitPrice: holding.assetToken.unitPrice,
-        totalValue: qty * holding.assetToken.unitPrice,
-        blockchainTxHash: receipt.hash,
-        transactionStatus: 'success',
-      },
+      const createdTx = await tx.tokenTransaction.create({
+        data: {
+          assetTokenId,
+          fromUserId: sender.id,
+          toUserId: recipient.id,
+          transactionType: 'transfer',
+          tokenAmount: qty,
+          unitPrice: holding.assetToken.unitPrice,
+          totalValue: qty * holding.assetToken.unitPrice,
+          blockchainTxHash: receipt.hash,
+          transactionStatus: 'success',
+        },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          actorId: sender.id,
+          action: 'TRANSFER_ERC3643_SHARES',
+          entityType: 'transaction',
+          entityId: createdTx.id,
+          newValue: JSON.stringify({
+            to: recipient.walletAddress,
+            qty,
+            txHash: receipt.hash,
+          }),
+        },
+      });
+
+      return createdTx;
     });
 
     return res.json({
       success: true,
-      message: `Chuyển nhượng tuân thủ ERC-3643 thành công ${qty} cổ phần tới ${recipient.fullName}!`,
+      message: `Chuyển nhượng tuân thủ ERC-3643 thành công ${qty.toLocaleString('vi-VN')} cổ phần tới ${recipient.fullName}!`,
       txHash: receipt.hash,
       transactionId: txRec.id,
     });
   } catch (err) {
-    return res.status(500).json({ success: false, message: err.message });
+    console.error('[Marketplace POST /transfer]', err);
+    return res.status(500).json({ success: false, message: 'Không thể hoàn tất chuyển nhượng do lỗi hệ thống.' });
   }
 });
 
@@ -530,7 +576,8 @@ router.get('/marketplace/transactions', async (req, res) => {
 
     return res.json({ success: true, piiMasked: !isAdmin, transactions: sanitized });
   } catch (err) {
-    return res.status(500).json({ success: false, message: err.message });
+    console.error('[Marketplace GET /transactions]', err);
+    return res.status(500).json({ success: false, message: 'Không thể tải lịch sử giao dịch. Vui lòng thử lại.' });
   }
 });
 
