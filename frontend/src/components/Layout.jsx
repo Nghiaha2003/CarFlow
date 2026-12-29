@@ -128,7 +128,7 @@ export default function Layout({ children }) {
           </div>
           <div className="flex items-center gap-1.5 mt-0.5">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
+            <span className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
               {t.brandSub}
             </span>
           </div>
@@ -136,7 +136,7 @@ export default function Layout({ children }) {
       </div>
 
       <div className="flex-1 overflow-y-auto px-3.5 py-5">
-        <p className="px-3 mb-2.5 text-[11px] font-bold tracking-widest text-slate-500 uppercase">
+        <p className="px-3 mb-2.5 text-[11px] font-bold tracking-widest text-slate-400 uppercase">
           {t.navSection}
         </p>
         <nav className="space-y-1">
@@ -187,7 +187,7 @@ export default function Layout({ children }) {
               <Wallet className="w-4 h-4 text-slate-300" />
             </div>
             <div className="min-w-0">
-              <div className="text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+              <div className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
                 {t.web3Status}
               </div>
               <div className="text-xs font-bold text-slate-200 truncate tabular-nums">
@@ -212,7 +212,7 @@ export default function Layout({ children }) {
   return (
     <div className="min-h-screen flex bg-slate-50">
       <aside
-        className={`hidden lg:block shrink-0 overflow-hidden transition-all duration-300 ${
+        className={`hidden lg:block lg:sticky lg:top-0 lg:h-screen shrink-0 overflow-hidden transition-all duration-300 ${
           sidebarCollapsed ? 'w-0' : 'w-[264px]'
         }`}
       >
