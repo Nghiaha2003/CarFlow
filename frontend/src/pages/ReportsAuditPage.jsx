@@ -17,6 +17,7 @@ export default function ReportsAuditPage() {
 
   const [auditData, setAuditData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [reportType, setReportType] = useState('asset_summary');
   const [segment, setSegment] = useState('ALL');
   const [exporting, setExporting] = useState(false);
@@ -25,6 +26,7 @@ export default function ReportsAuditPage() {
   const loadAudit = useCallback(async (signal) => {
     try {
       setLoading(true);
+      setError(null);
       const res = await apiClient('/api/v1/reports/audit', { signal });
       if (!signal?.aborted) {
         setAuditData(res);
@@ -32,12 +34,19 @@ export default function ReportsAuditPage() {
           setReportType(res.allowedReportTypes[0]);
         }
       }
-    } catch {
-      // ignore
+    } catch (err) {
+      if (err.name !== 'AbortError' && !signal?.aborted) {
+        setError(
+          err.message ||
+            (lang === 'vi'
+              ? 'Không thể tải dữ liệu báo cáo & kiểm toán. Vui lòng thử lại.'
+              : 'Failed to load reports and audit data. Please try again.')
+        );
+      }
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, []);
+  }, [lang, reportType]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -62,7 +71,7 @@ export default function ReportsAuditPage() {
           headers.join(','),
           ...rows.map((r) => headers.map((h) => JSON.stringify(r[h] ?? '')).join(',')),
         ];
-        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -99,6 +108,26 @@ export default function ReportsAuditPage() {
           <span>{lang === 'vi' ? 'Đối chiếu lại On-chain' : 'Re-verify On-Chain State'}</span>
         </button>
       </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 text-xs sm:text-sm font-semibold flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => loadAudit()}
+            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition"
+          >
+            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{lang === 'vi' ? 'Thử tải lại' : 'Retry'}</span>
+          </button>
+        </div>
+      )}
 
       {feedback && (
         <div
@@ -165,6 +194,7 @@ export default function ReportsAuditPage() {
               <option value="EV">{lang === 'vi' ? 'Xe điện' : 'EV'}</option>
               <option value="Luxury">{lang === 'vi' ? 'Hạng sang' : 'Luxury'}</option>
               <option value="Logistics">{lang === 'vi' ? 'Vận tải lạnh' : 'Logistics'}</option>
+              <option value="Commercial">{lang === 'vi' ? 'Thương mại' : 'Commercial'}</option>
             </select>
           </div>
 
@@ -254,9 +284,9 @@ export default function ReportsAuditPage() {
       {/* Audit Logs & Report Logs — strictly ADMIN-only */}
       {auditData?.canViewAuditLogs && (
         <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm overflow-x-auto">
-          <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-3">
+          <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-600 mb-3">
             {lang === 'vi'
-              ? `Nhật ký Kiểm toán Hệ thống (audit_logs — ${auditData?.auditLogs?.length || 0} sự kiện gần nhất)`
+              ? `Nhật ký Kiểm toán Hệ thống (${auditData?.auditLogs?.length || 0} sự kiện gần nhất)`
               : `Immutable System Audit Trail (${auditData?.auditLogs?.length || 0} events)`}
           </h3>
           <div className="space-y-2">

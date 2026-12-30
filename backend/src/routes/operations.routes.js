@@ -222,16 +222,15 @@ router.get('/investments/portfolio', authenticateJWT, authorizeRoles('INVESTOR',
       }),
     ]);
 
-    await getCoreContractInstances().catch(() => null);
-    const vaultArt = loadContractArtifact('DividendVault');
-    const { admin } = await getCoreContractInstances();
+    const core = await getCoreContractInstances().catch(() => null);
+    const vaultArt = core ? loadContractArtifact('DividendVault') : null;
 
     const enrichedHoldings = await Promise.all(
       holdings.map(async (h) => {
         let claimableUsd = 0;
-        if (user.walletAddress && h.assetToken.vaultAddress) {
+        if (core && vaultArt && user.walletAddress && h.assetToken.vaultAddress) {
           try {
-            const vault = new ethers.Contract(h.assetToken.vaultAddress, vaultArt.abi, admin);
+            const vault = new ethers.Contract(h.assetToken.vaultAddress, vaultArt.abi, core.admin);
             const rawCents = await vault.claimableYield(user.walletAddress);
             claimableUsd = Number(rawCents) / 100;
           } catch {
@@ -289,6 +288,7 @@ router.get('/investments/portfolio', authenticateJWT, authorizeRoles('INVESTOR',
 
     return res.json({
       success: true,
+      rpcSynced: Boolean(core),
       summary: {
         totalInvestedUsd: totalInvested,
         totalClaimedUsd: Number(totalClaimed.toFixed(2)),
@@ -333,23 +333,25 @@ router.post('/investments/claim-yield', authenticateJWT, authorizeRoles('INVESTO
         totalClaimedNow += claimedUsd;
         txHashes.push(receipt.hash);
 
-        await prisma.tokenHolding.update({
-          where: { id: h.id },
-          data: { claimedYield: h.claimedYield + claimedUsd },
-        });
+        await prisma.$transaction(async (txClient) => {
+          await txClient.tokenHolding.update({
+            where: { id: h.id },
+            data: { claimedYield: { increment: claimedUsd } },
+          });
 
-        await prisma.tokenTransaction.create({
-          data: {
-            assetTokenId: h.assetToken.id,
-            fromUserId: null,
-            toUserId: user.id,
-            transactionType: 'dividend_claim',
-            tokenAmount: h.tokenBalance,
-            unitPrice: 0,
-            totalValue: claimedUsd,
-            blockchainTxHash: receipt.hash,
-            transactionStatus: 'success',
-          },
+          await txClient.tokenTransaction.create({
+            data: {
+              assetTokenId: h.assetToken.id,
+              fromUserId: null,
+              toUserId: user.id,
+              transactionType: 'dividend_claim',
+              tokenAmount: h.tokenBalance,
+              unitPrice: 0,
+              totalValue: claimedUsd,
+              blockchainTxHash: receipt.hash,
+              transactionStatus: 'success',
+            },
+          });
         });
       }
     }

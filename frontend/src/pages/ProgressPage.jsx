@@ -249,7 +249,7 @@ export default function ProgressPage() {
                   isDone
                     ? 'bg-emerald-50/40 border-emerald-200'
                     : isNext
-                    ? 'bg-blue-50/40 border-blue-200 ring-1 ring-blue-200'
+                    ? 'bg-teal-50/50 border-teal-200 ring-1 ring-teal-200'
                     : 'bg-slate-50/50 border-slate-200/80'
                 }`}
               >
@@ -266,7 +266,7 @@ export default function ProgressPage() {
                         </span>
                       )}
                       {isNext && (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-teal-800 bg-teal-100 px-2 py-0.5 rounded-md">
                           <Clock className="w-3.5 h-3.5" />
                           {lang === 'vi' ? 'Chuẩn bị thực hiện' : 'Up Next'}
                         </span>

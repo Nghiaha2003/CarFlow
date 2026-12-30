@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Wrench, PlusCircle, CheckCircle2, AlertCircle, Gauge } from 'lucide-react';
+import { Wrench, PlusCircle, CheckCircle2, AlertCircle, Gauge, RefreshCw } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
 import { formatVnd, formatVndCompact, vndToUsd } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
@@ -12,6 +12,7 @@ export default function OperationsPage() {
   const [records, setRecords] = useState([]);
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
 
   const [assetId, setAssetId] = useState('');
   const [operationStatus, setOperationStatus] = useState('COMPLETED_SHIFT');
@@ -29,6 +30,7 @@ export default function OperationsPage() {
   const loadRecords = useCallback(async (signal) => {
     try {
       setLoading(true);
+      setLoadError(null);
       const res = await apiClient('/api/v1/operation/records', { signal });
       if (!signal?.aborted) {
         setRecords(res.records || []);
@@ -42,12 +44,19 @@ export default function OperationsPage() {
           setIncidentAssetId((prev) => prev || res.assets[0].id);
         }
       }
-    } catch {
-      // ignore
+    } catch (err) {
+      if (err.name !== 'AbortError' && !signal?.aborted) {
+        setLoadError(
+          err.message ||
+            (lang === 'vi'
+              ? 'Không thể tải dữ liệu vận hành đội xe. Vui lòng thử lại.'
+              : 'Failed to load fleet operations. Please try again.')
+        );
+      }
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, []);
+  }, [lang]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -132,6 +141,26 @@ export default function OperationsPage() {
           )}
         </div>
       </div>
+
+      {loadError && (
+        <div
+          role="alert"
+          className="p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 text-xs sm:text-sm font-semibold flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" aria-hidden="true" />
+            <span>{loadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => loadRecords()}
+            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition"
+          >
+            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{lang === 'vi' ? 'Thử tải lại' : 'Retry'}</span>
+          </button>
+        </div>
+      )}
 
       {feedback && (
         <div

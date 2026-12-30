@@ -99,16 +99,16 @@ export default function LandingPage() {
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              to="/login"
+              to="/marketplace"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-bold text-slate-200 transition"
             >
-              {vi ? 'Xem tài khoản demo' : 'View demo accounts'}
+              {vi ? 'Khám phá Sàn giao dịch' : 'Explore Marketplace'}
             </Link>
           </div>
         </section>
 
         <section className="max-w-6xl mx-auto px-6 pb-20">
-          <h2 className="text-center text-sm font-bold uppercase tracking-widest text-slate-500 mb-8">
+          <h2 className="text-center text-sm font-bold uppercase tracking-widest text-slate-300 mb-8">
             {vi ? 'Bốn nhóm người dùng trong hệ sinh thái' : 'Four stakeholders in the ecosystem'}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -120,7 +120,7 @@ export default function LandingPage() {
                     <Icon className="w-5 h-5 text-teal-400" />
                   </div>
                   <h3 className="font-extrabold text-slate-100">{vi ? role.vi : role.en}</h3>
-                  <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                  <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">
                     {vi ? role.descVi : role.descEn}
                   </p>
                 </div>

@@ -77,7 +77,13 @@ router.get('/admin/overview', async (_req, res) => {
 // POST /api/v1/admin/kyc/verify
 router.post('/admin/kyc/verify', async (req, res) => {
   try {
-    const { userId, approve = true } = req.body;
+    const { userId } = req.body;
+    const approve =
+      req.body.approve !== undefined
+        ? Boolean(req.body.approve)
+        : req.body.approved !== undefined
+          ? Boolean(req.body.approved)
+          : true;
     const targetUser = await prisma.user.findUnique({ where: { id: userId } });
     if (!targetUser) {
       return res.status(404).json({ success: false, message: 'Không tìm thấy người dùng.' });
@@ -224,6 +230,14 @@ router.post('/admin/tokenization/approve', async (req, res) => {
       });
     }
 
+    if (!asset.documents || asset.documents.length === 0) {
+      return res.status(400).json({
+        success: false,
+        code: 'MISSING_LEGAL_DOCUMENTS',
+        message: 'Hồ sơ xe chưa có chứng từ pháp lý IPFS đi kèm nên không thể phê duyệt token hóa.',
+      });
+    }
+
     const reviewNote = rawReviewNote || 'Hồ sơ pháp lý và chứng từ IPFS hợp lệ.';
 
     const unitPrice = Number(req.body.unit_price ?? req.body.unitPrice ?? 10);
@@ -232,9 +246,9 @@ router.post('/admin/tokenization/approve', async (req, res) => {
       Math.round(Number(req.body.total_shares ?? req.body.totalShares ?? asset.estimatedValue / unitPrice))
     );
     const tokenSymbol = asset.assetCode.replace(/-/g, '');
-    const primaryDoc = asset.documents?.[0];
-    const ipfsCid = primaryDoc?.ipfsCid || 'bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi';
-    const metadataHash = primaryDoc?.documentHash || ethers.id(ipfsCid);
+    const primaryDoc = asset.documents[0];
+    const ipfsCid = primaryDoc.ipfsCid;
+    const metadataHash = primaryDoc.documentHash || ethers.id(ipfsCid);
 
     const { tokenizationManager } = await getCoreContractInstances();
     const tx = await tokenizationManager.tokenizeAsset(
@@ -379,9 +393,19 @@ router.post('/admin/maintenance/approve', async (req, res) => {
     const assetId = req.body.asset_id || req.body.assetId;
     const maintenanceId = req.body.maintenance_id || req.body.maintenanceId || `MAINT-${Date.now()}`;
     const garageName = (req.body.garage_name || req.body.garageName || 'Gara BKU Auto Service').trim();
-    const invoiceCid =
-      (req.body.invoice_cid || req.body.invoiceCid || '').trim() ||
-      'bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku';
+    const invoiceCid = (
+      req.body.invoice_cid ||
+      req.body.invoiceCid ||
+      req.body.invoice_ipfs_cid ||
+      ''
+    ).trim();
+    if (!invoiceCid) {
+      return res.status(400).json({
+        success: false,
+        code: 'MISSING_INVOICE_CID',
+        message: 'Vui lòng cung cấp mã IPFS CID của hóa đơn bảo dưỡng.',
+      });
+    }
 
     const asset = await prisma.asset.findUnique({ where: { id: assetId } });
     if (!asset) {

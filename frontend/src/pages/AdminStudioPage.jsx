@@ -163,7 +163,7 @@ export default function AdminStudioPage() {
     try {
       const res = await apiClient('/api/v1/admin/kyc/verify', {
         method: 'POST',
-        body: JSON.stringify({ userId: targetUser.id, approved }),
+        body: JSON.stringify({ userId: targetUser.id, approve: approved }),
       });
       setFeedback({ type: 'success', text: `${res.message} (Tx: ${res.txHash.slice(0, 16)}...)` });
       await loadOverview();
@@ -184,7 +184,7 @@ export default function AdminStudioPage() {
         body: JSON.stringify({
           asset_id: maintAssetId,
           garage_name: garageName,
-          invoice_ipfs_cid: invoiceCid,
+          invoice_cid: invoiceCid,
         }),
       });
       setFeedback({

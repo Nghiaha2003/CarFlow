@@ -1,10 +1,18 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Navigate } from 'react-router-dom';
-import { ArrowLeftRight, ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react';
+import { ArrowLeftRight, ShieldCheck, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
 import { formatVnd } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+
+const TX_TYPE_META = {
+  buy: { vi: 'Mua cổ phần', en: 'Buy', cls: 'bg-teal-50 text-teal-900 border border-teal-200' },
+  mint: { vi: 'Phát hành', en: 'Mint', cls: 'bg-emerald-50 text-emerald-900 border border-emerald-200' },
+  transfer: { vi: 'Chuyển nhượng', en: 'Transfer', cls: 'bg-slate-100 text-slate-800 border border-slate-200' },
+  sell: { vi: 'Bán cổ phần', en: 'Sell', cls: 'bg-amber-50 text-amber-900 border border-amber-200' },
+  dividend_claim: { vi: 'Rút cổ tức', en: 'Dividend Claim', cls: 'bg-navy-900/10 text-navy-900 border border-navy-900/20' },
+};
 
 export default function TransfersPage() {
   const { user, authLoading } = useAuth();
@@ -12,7 +20,9 @@ export default function TransfersPage() {
 
   const [txs, setTxs] = useState([]);
   const [assets, setAssets] = useState([]);
+  const [myBalances, setMyBalances] = useState({});
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [assetTokenId, setAssetTokenId] = useState('');
   const [recipient, setRecipient] = useState('');
   const [shareAmount, setShareAmount] = useState(10);
@@ -22,24 +32,35 @@ export default function TransfersPage() {
   const loadData = useCallback(async (signal) => {
     try {
       setLoading(true);
+      setLoadError(null);
       const [txRes, mktRes] = await Promise.all([
         apiClient('/api/v1/marketplace/transactions', { signal }),
         apiClient('/api/v1/marketplace/assets', { signal }),
       ]);
       if (!signal?.aborted) {
+        const balances = txRes.myBalances || {};
         setTxs(txRes.transactions || []);
+        setMyBalances(balances);
         const tokenized = (mktRes.assets || []).filter((a) => a.tokens?.[0]);
         setAssets(tokenized);
-        if (tokenized[0]?.tokens?.[0]?.id) {
-          setAssetTokenId((prev) => prev || tokenized[0].tokens[0].id);
+        const preferred = tokenized.find((a) => (balances[a.tokens[0].id] || 0) > 0) || tokenized[0];
+        if (preferred?.tokens?.[0]?.id) {
+          setAssetTokenId((prev) => prev || preferred.tokens[0].id);
         }
       }
-    } catch {
-      // ignore abort
+    } catch (err) {
+      if (err.name !== 'AbortError' && !signal?.aborted) {
+        setLoadError(
+          err.message ||
+            (lang === 'vi'
+              ? 'Không thể tải lịch sử giao dịch. Vui lòng thử lại.'
+              : 'Failed to load transaction ledger. Please try again.')
+        );
+      }
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, []);
+  }, [lang]);
 
   useEffect(() => {
     if (authLoading || user?.role === 'OPERATOR') return undefined;
@@ -90,6 +111,26 @@ export default function TransfersPage() {
         </h1>
       </div>
 
+      {loadError && (
+        <div
+          role="alert"
+          className="p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 text-xs sm:text-sm font-semibold flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" aria-hidden="true" />
+            <span>{loadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => loadData()}
+            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition"
+          >
+            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{lang === 'vi' ? 'Thử tải lại' : 'Retry'}</span>
+          </button>
+        </div>
+      )}
+
       {feedback && (
         <div
           className={`p-4 rounded-2xl border text-xs sm:text-sm font-semibold flex items-start gap-2.5 break-all ${
@@ -131,11 +172,15 @@ export default function TransfersPage() {
               onChange={(e) => setAssetTokenId(e.target.value)}
               className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold"
             >
-              {assets.map((a) => (
-                <option key={a.tokens[0].id} value={a.tokens[0].id}>
-                  {a.tokens[0].tokenSymbol} — {a.vehicleName}
-                </option>
-              ))}
+              {assets.map((a) => {
+                const tk = a.tokens[0];
+                const bal = myBalances[tk.id] || 0;
+                return (
+                  <option key={tk.id} value={tk.id}>
+                    {tk.tokenSymbol} — {a.vehicleName} ({lang === 'vi' ? 'Đang có' : 'Owned'}: {bal.toLocaleString('vi-VN')} {lang === 'vi' ? 'CP' : 'shares'})
+                  </option>
+                );
+              })}
             </select>
           </div>
           <div>
@@ -153,7 +198,12 @@ export default function TransfersPage() {
           </div>
           <div>
             <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-              {lang === 'vi' ? 'Số lượng Cổ phần' : 'Share Quantity'}
+              {lang === 'vi' ? 'Số lượng Cổ phần' : 'Share Quantity'}{' '}
+              {assetTokenId && (
+                <span className="text-teal-700 normal-case font-semibold">
+                  ({lang === 'vi' ? 'Khả dụng' : 'Avail'}: {(myBalances[assetTokenId] || 0).toLocaleString('vi-VN')})
+                </span>
+              )}
             </label>
             <input
               type="number"
@@ -206,18 +256,24 @@ export default function TransfersPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {txs.map((tx) => (
+              {txs.map((tx) => {
+                const meta = TX_TYPE_META[tx.transactionType] || {
+                  vi: tx.transactionType,
+                  en: tx.transactionType,
+                  cls: 'bg-slate-100 text-slate-800',
+                };
+                return (
                 <tr key={tx.id}>
                   <td className="py-3 pr-4">
-                    <span className="px-2 py-0.5 rounded font-bold uppercase bg-slate-100 text-slate-800">
-                      {tx.transactionType}
+                    <span className={`px-2 py-0.5 rounded font-bold whitespace-nowrap ${meta.cls}`}>
+                      {lang === 'vi' ? meta.vi : meta.en}
                     </span>
                   </td>
                   <td className="py-3 pr-4 font-bold text-slate-800">
                     {tx.assetToken?.asset?.assetCode}
                   </td>
                   <td className="py-3 pr-4 text-slate-600">
-                    {tx.fromUser?.fullName || 'Treasury / Vault'} → {tx.toUser?.fullName}
+                    {tx.fromUser?.fullName || (lang === 'vi' ? 'Quỹ Phát hành / Vault' : 'Treasury / Vault')} → {tx.toUser?.fullName}
                   </td>
                   <td className="py-3 pr-4 font-bold tabular-nums">
                     {tx.tokenAmount.toLocaleString()} {tx.assetToken?.tokenSymbol}
@@ -231,7 +287,8 @@ export default function TransfersPage() {
                       : '-'}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         )}

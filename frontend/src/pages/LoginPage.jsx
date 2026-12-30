@@ -103,24 +103,24 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050914] text-white flex flex-col justify-between relative overflow-hidden px-4 py-8">
-      {/* Subtle radial glow matching Fig 5.16 */}
-      <div className="pointer-events-none absolute top-[-180px] left-1/2 -translate-x-1/2 w-[680px] h-[420px] rounded-full bg-blue-600/15 blur-[130px]" />
+    <div className="min-h-screen bg-navy-950 text-white flex flex-col justify-between relative overflow-hidden px-4 py-8">
+      {/* Subtle radial glow */}
+      <div className="pointer-events-none absolute top-[-180px] left-1/2 -translate-x-1/2 w-[680px] h-[420px] rounded-full bg-teal-500/15 blur-[130px]" />
 
       {/* Top utility bar */}
       <div className="relative z-10 max-w-6xl w-full mx-auto flex items-center justify-between">
         <Link
-          to="/progress"
-          className="text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1.5"
+          to="/"
+          className="text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5"
         >
-          <span>← {lang === 'vi' ? 'Quay lại Bảng Tiến độ' : 'Back to Dashboard'}</span>
+          <span>← {lang === 'vi' ? 'Quay lại Trang chủ' : 'Back to Home'}</span>
         </Link>
         <button
           type="button"
           onClick={() => setLang((prev) => (prev === 'vi' ? 'en' : 'vi'))}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 transition"
         >
-          <Globe className="w-3.5 h-3.5 text-blue-400" />
+          <Globe className="w-3.5 h-3.5 text-teal-400" />
           <span>{lang === 'vi' ? 'Ngôn ngữ: VI' : 'Lang: EN'}</span>
         </button>
       </div>
@@ -129,11 +129,11 @@ export default function LoginPage() {
       <div className="relative z-10 w-full max-w-[520px] mx-auto my-8">
         <div className="text-center mb-7">
           <div className="inline-flex items-center gap-2.5 mb-5">
-            <div className="w-11 h-11 rounded-2xl bg-blue-600 shadow-lg shadow-blue-600/30 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-teal-600 shadow-lg shadow-teal-600/30 flex items-center justify-center">
               <Car className="w-6 h-6 text-white" />
             </div>
             <div className="text-xl font-black tracking-tight italic">
-              CARFLOW<span className="text-blue-500">RWA</span>
+              CARFLOW<span className="text-teal-400">RWA</span>
             </div>
           </div>
 
@@ -146,7 +146,7 @@ export default function LoginPage() {
               ? 'Tạo tài khoản RWA.'
               : 'Create RWA Account.'}
           </h1>
-          <p className="text-sm text-slate-400 mt-1.5">
+          <p className="text-sm text-slate-300 mt-1.5">
             {mode === 'login'
               ? lang === 'vi'
                 ? 'Nhập thông tin xác thực để truy cập kho tài sản số của bạn.'
@@ -157,7 +157,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <div className="rounded-3xl bg-[#0E1525]/95 border border-slate-800/90 shadow-2xl overflow-hidden">
+        <div className="rounded-3xl bg-navy-900/95 border border-white/10 shadow-2xl overflow-hidden">
           <form onSubmit={handleSubmit} noValidate className="p-8 space-y-4">
             {error && (
               <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-medium flex items-start gap-2">
@@ -169,7 +169,7 @@ export default function LoginPage() {
             {mode === 'register' && (
               <>
                 <div>
-                  <label htmlFor="field-fullname" className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-1.5">
+                  <label htmlFor="field-fullname" className="block text-[11px] font-bold tracking-wider uppercase text-slate-300 mb-1.5">
                     {lang === 'vi' ? 'HỌ VÀ TÊN / TỔ CHỨC' : 'FULL NAME / ENTITY'}
                   </label>
                   <div className="relative">
@@ -186,7 +186,7 @@ export default function LoginPage() {
                       placeholder="Nguyễn Văn A"
                       aria-invalid={!!fieldErrors.fullName}
                       aria-describedby={fieldErrors.fullName ? 'field-fullname-error' : undefined}
-                      className={`w-full pl-10 pr-4 py-3 rounded-xl bg-[#090E1A] border text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500 ${fieldErrors.fullName ? 'border-rose-500' : 'border-slate-800'}`}
+                      className={`w-full pl-10 pr-4 py-3 rounded-xl bg-navy-950 border text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-400 ${fieldErrors.fullName ? 'border-rose-500' : 'border-slate-800'}`}
                     />
                   </div>
                   {fieldErrors.fullName && (
@@ -198,13 +198,13 @@ export default function LoginPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-1.5">
+                    <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-300 mb-1.5">
                       {lang === 'vi' ? 'VAI TRÒ THAM GIA' : 'ACCOUNT ROLE'}
                     </label>
                     <select
                       value={roleName}
                       onChange={(e) => setRoleName(e.target.value)}
-                      className="w-full px-3 py-3 rounded-xl bg-[#090E1A] border border-slate-800 text-xs font-bold text-white focus:outline-none focus:border-blue-500"
+                      className="w-full px-3 py-3 rounded-xl bg-navy-950 border border-white/10 text-xs font-bold text-white focus:outline-none focus:border-teal-400"
                     >
                       <option value="INVESTOR">{lang === 'vi' ? 'Nhà đầu tư (INVESTOR)' : 'Investor'}</option>
                       <option value="OWNER">{lang === 'vi' ? 'Chủ tài sản (OWNER)' : 'Asset Owner'}</option>
@@ -212,7 +212,7 @@ export default function LoginPage() {
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="field-phone" className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-1.5">
+                    <label htmlFor="field-phone" className="block text-[11px] font-bold tracking-wider uppercase text-slate-300 mb-1.5">
                       {lang === 'vi' ? 'SỐ ĐIỆN THOẠI' : 'PHONE NUMBER'}
                     </label>
                     <div className="relative">
@@ -231,7 +231,7 @@ export default function LoginPage() {
                         placeholder="0XXXXXXXXX"
                         aria-invalid={!!fieldErrors.phone}
                         aria-describedby={fieldErrors.phone ? 'field-phone-error' : undefined}
-                        className={`w-full pl-9 pr-3 py-3 rounded-xl bg-[#090E1A] border text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500 ${fieldErrors.phone ? 'border-rose-500' : 'border-slate-800'}`}
+                        className={`w-full pl-9 pr-3 py-3 rounded-xl bg-navy-950 border text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-400 ${fieldErrors.phone ? 'border-rose-500' : 'border-slate-800'}`}
                       />
                     </div>
                     {fieldErrors.phone && (
@@ -245,7 +245,7 @@ export default function LoginPage() {
             )}
 
             <div>
-              <label htmlFor="field-email" className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-1.5">
+              <label htmlFor="field-email" className="block text-[11px] font-bold tracking-wider uppercase text-slate-300 mb-1.5">
                 EMAIL
               </label>
               <div className="relative">
@@ -262,7 +262,7 @@ export default function LoginPage() {
                   placeholder="investor@carflow.vn"
                   aria-invalid={!!fieldErrors.email}
                   aria-describedby={fieldErrors.email ? 'field-email-error' : undefined}
-                  className={`w-full pl-10 pr-4 py-3 rounded-xl bg-[#090E1A] border text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500 ${fieldErrors.email ? 'border-rose-500' : 'border-slate-800'}`}
+                  className={`w-full pl-10 pr-4 py-3 rounded-xl bg-navy-950 border text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-400 ${fieldErrors.email ? 'border-rose-500' : 'border-slate-800'}`}
                 />
               </div>
               {fieldErrors.email && (
@@ -274,11 +274,11 @@ export default function LoginPage() {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="field-password" className="block text-[11px] font-bold tracking-wider uppercase text-slate-400">
+                <label htmlFor="field-password" className="block text-[11px] font-bold tracking-wider uppercase text-slate-300">
                   {lang === 'vi' ? 'MẬT KHẨU' : 'PASSWORD'}
                 </label>
                 {mode === 'login' && (
-                  <span className="text-[11px] font-semibold text-blue-400">
+                  <span className="text-[11px] font-semibold text-teal-300">
                     Demo: CarFlow@2026
                   </span>
                 )}
@@ -297,7 +297,7 @@ export default function LoginPage() {
                   placeholder="••••••••"
                   aria-invalid={!!fieldErrors.password}
                   aria-describedby={fieldErrors.password ? 'field-password-error' : undefined}
-                  className={`w-full pl-10 pr-4 py-3 rounded-xl bg-[#090E1A] border text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500 ${fieldErrors.password ? 'border-rose-500' : 'border-slate-800'}`}
+                  className={`w-full pl-10 pr-4 py-3 rounded-xl bg-navy-950 border text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-400 ${fieldErrors.password ? 'border-rose-500' : 'border-slate-800'}`}
                 />
               </div>
               {fieldErrors.password && (
@@ -310,7 +310,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm font-extrabold tracking-wider uppercase transition flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 mt-2"
+              className="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white text-sm font-extrabold tracking-wider uppercase transition flex items-center justify-center gap-2 shadow-lg shadow-teal-600/25 mt-2"
             >
               <span>
                 {busy
@@ -370,7 +370,7 @@ export default function LoginPage() {
                     setFullName('');
                     setPhoneNumber('');
                   }}
-                  className="font-bold text-blue-400 hover:text-blue-300 ml-1"
+                  className="font-bold text-teal-400 hover:text-teal-300 ml-1"
                 >
                   {lang === 'vi' ? 'Đăng ký ngay' : 'Register now'}
                 </button>
@@ -387,7 +387,7 @@ export default function LoginPage() {
                     setEmail('admin@carflow.vn');
                     setPassword('CarFlow@2026');
                   }}
-                  className="font-bold text-blue-400 hover:text-blue-300 ml-1"
+                  className="font-bold text-teal-400 hover:text-teal-300 ml-1"
                 >
                   {lang === 'vi' ? 'Đăng nhập' : 'Sign in'}
                 </button>
@@ -398,7 +398,7 @@ export default function LoginPage() {
       </div>
 
       {/* Footer Security Banner matching Fig 5.16 */}
-      <div className="relative z-10 text-center text-[10px] font-bold tracking-[0.2em] text-slate-600 uppercase">
+      <div className="relative z-10 text-center text-[10px] font-bold tracking-[0.2em] text-slate-400 uppercase">
         BANK-GRADE SECURITY &nbsp;|&nbsp; COMPLIANT ON-CHAIN IDENTITY
       </div>
     </div>

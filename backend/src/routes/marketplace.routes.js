@@ -556,15 +556,28 @@ router.get('/marketplace/transactions', async (req, res) => {
     }
     const isAdmin = caller.role === 'ADMIN';
 
-    const transactions = await prisma.tokenTransaction.findMany({
-      include: {
-        assetToken: { include: { asset: { select: { assetCode: true, vehicleName: true } } } },
-        fromUser: { select: { id: true, fullName: true, walletAddress: true } },
-        toUser: { select: { id: true, fullName: true, walletAddress: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-    });
+    const [transactions, holdings] = await Promise.all([
+      prisma.tokenTransaction.findMany({
+        include: {
+          assetToken: { include: { asset: { select: { assetCode: true, vehicleName: true } } } },
+          fromUser: { select: { id: true, fullName: true, walletAddress: true } },
+          toUser: { select: { id: true, fullName: true, walletAddress: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+      }),
+      caller.id
+        ? prisma.tokenHolding.findMany({
+            where: { investorId: caller.id, tokenBalance: { gt: 0 } },
+            select: { assetTokenId: true, tokenBalance: true },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const myBalances = {};
+    for (const h of holdings) {
+      myBalances[h.assetTokenId] = h.tokenBalance;
+    }
 
     const sanitized = transactions.map((tx) => ({
       ...tx,
@@ -580,7 +593,7 @@ router.get('/marketplace/transactions', async (req, res) => {
           : null,
     }));
 
-    return res.json({ success: true, piiMasked: !isAdmin, transactions: sanitized });
+    return res.json({ success: true, piiMasked: !isAdmin, transactions: sanitized, myBalances });
   } catch (err) {
     console.error('[Marketplace GET /transactions]', err);
     return res.status(500).json({ success: false, message: 'Không thể tải lịch sử giao dịch. Vui lòng thử lại.' });

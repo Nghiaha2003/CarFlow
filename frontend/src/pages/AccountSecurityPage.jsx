@@ -261,7 +261,7 @@ export default function AccountSecurityPage() {
               ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
               : feedback.type === 'error'
               ? 'bg-rose-50 border-rose-200 text-rose-800'
-              : 'bg-blue-50 border-blue-200 text-blue-800'
+              : 'bg-teal-50 border-teal-200 text-teal-900'
           }`}
         >
           {feedback.type === 'success' ? (

@@ -24,6 +24,7 @@ artifacts/
 contracts/deployed-addresses.json
 typechain-types/
 .vite/
+graphify-out/
 
 # Logs & OS files
 *.log
