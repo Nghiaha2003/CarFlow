@@ -31,3 +31,8 @@ graphify-out/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Local agent configs & thesis drafts
+.agents/
+GEMINI.md
+DATN.txt

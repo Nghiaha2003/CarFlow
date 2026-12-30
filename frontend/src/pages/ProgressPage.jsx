@@ -12,7 +12,6 @@ import {
   ArrowRight,
   AlertCircle,
   Layers,
-  Code2,
 } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
 import { useLanguage } from '../context/LanguageContext';
@@ -80,7 +79,7 @@ export default function ProgressPage() {
     );
   }
 
-  const { project, infrastructure, modules, skills } = data;
+  const { project, infrastructure, modules } = data;
   const totalRows = infrastructure.database.tables.reduce((s, t) => s + t.count, 0);
 
   return (
@@ -393,28 +392,6 @@ export default function ProgressPage() {
                 ))}
               </div>
             )}
-          </div>
-
-          <div className="mt-5 pt-4 border-t border-slate-100">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-700 mb-2">
-              <Code2 className="w-4 h-4 text-teal-600" />
-              <span>
-                {lang === 'vi'
-                  ? `Đã kích hoạt ${skills.length} kỹ năng từ agentic-awesome-skills:`
-                  : `${skills.length} active skills installed in .agents/skills/:`}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {skills.map((sk) => (
-                <span
-                  key={sk.name}
-                  title={sk.roleVi}
-                  className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200"
-                >
-                  {sk.name}
-                </span>
-              ))}
-            </div>
           </div>
         </div>
       </div>

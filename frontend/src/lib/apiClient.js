@@ -1,4 +1,4 @@
-// Centralized race-safe API client (following AAS frontend-api-integration-patterns skill)
+// Centralized race-safe API client
 export class ApiError extends Error {
   constructor(message, status, payload = null) {
     super(message);

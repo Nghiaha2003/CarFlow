@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 import { JsonRpcProvider } from 'ethers';
 import { prisma } from '../config/prisma.js';
 import { authenticateJWT, authorizeRoles } from '../middleware/auth.middleware.js';
-import { PROJECT_MODULES, INSTALLED_AAS_SKILLS } from '../data/roadmap.js';
+import { PROJECT_MODULES } from '../data/roadmap.js';
 import { ensureCoreContracts } from '../services/blockchain.service.js';
 
 const router = Router();
@@ -150,7 +150,6 @@ router.get('/system/progress', authenticateJWT, authorizeRoles('ADMIN'), async (
         git,
       },
       modules: PROJECT_MODULES,
-      skills: INSTALLED_AAS_SKILLS,
     });
   } catch (err) {
     res.status(500).json({ status: 'error', message: err.message });

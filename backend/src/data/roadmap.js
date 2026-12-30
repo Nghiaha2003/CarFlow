@@ -2,21 +2,19 @@ export const PROJECT_MODULES = [
   {
     id: 'M0',
     code: 'Module 0',
-    titleVi: 'Khởi tạo Monorepo, 12 Bảng CSDL, Bộ 12 AAS Skills & Dashboard Tiến độ',
-    titleEn: 'Monorepo Setup, 12-Table DB Schema, 12 AAS Skills & Live Progress Hub',
+    titleVi: 'Khởi tạo Monorepo, 12 Bảng CSDL & Dashboard Tiến độ',
+    titleEn: 'Monorepo Setup, 12-Table DB Schema & Live Progress Hub',
     status: 'completed',
     progress: 100,
     apis: ['GET /api/v1/health', 'GET /api/v1/system/progress', 'GET /api/v1/system/preview-overview'],
     contracts: [],
     deliverablesVi: [
       'Cấu trúc dự án tách lớp frontend / backend / contracts + Git repository chuẩn nhánh main',
-      'Tích hợp 12 skill tuyển chọn từ sickn33/agentic-awesome-skills vào .agents/skills/',
       'Khởi tạo đầy đủ 12 bảng CSDL theo Chương 5.3.2 (Prisma SQLite chạy ngay + bản sao PostgreSQL)',
       'Bộ khung giao diện CarFlow RWA song ngữ Việt - Anh kèm trang theo dõi tiến độ trực tiếp (/progress)',
     ],
     deliverablesEn: [
       'Clean monorepo architecture (frontend / backend / contracts) + Git main branch initialized',
-      'Installed 12 curated playbooks from sickn33/agentic-awesome-skills into .agents/skills/',
       'Full 12-table normalized database schema from Thesis Ch. 5.3.2 (Prisma SQLite + PostgreSQL mirror)',
       'Bilingual (VI/EN) CarFlow RWA UI shell + real-time Live Progress & DB/Git Inspector (/progress)',
     ],
@@ -189,19 +187,4 @@ export const PROJECT_MODULES = [
       'Live On-chain vs Off-chain cryptographic state verifier & downloadable CSV/JSON report generator',
     ],
   },
-];
-
-export const INSTALLED_AAS_SKILLS = [
-  { name: 'concise-planning', group: 'Essentials & Planning', roleVi: 'Chia nhỏ dự án thành 8 module nguyên tử có tiêu chí nghiệm thu rõ ràng' },
-  { name: 'git-pushing', group: 'Essentials & GitHub', roleVi: 'Kiểm tra an toàn & đẩy từng module lên GitHub theo chuẩn Conventional Commits' },
-  { name: 'ui-from-screenshot', group: 'UI/UX Studio', roleVi: 'Chuyển đổi chính xác bố cục bộ ảnh mẫu Hình 5.16–5.20 sang component React' },
-  { name: 'frontend-design', group: 'UI/UX Studio', roleVi: 'Xây dựng Design System chuẩn FinTech RWA, rõ nét, không dùng giao diện đại trà' },
-  { name: 'ui-states', group: 'Web App Builder', roleVi: 'Đảm bảo đủ trạng thái Loading, Empty, Error, RBAC Denied, Busy Action' },
-  { name: 'frontend-api-integration-patterns', group: 'Web App Builder', roleVi: 'Tách lớp apiClient, chống race-condition và chuẩn hóa thông báo lỗi' },
-  { name: 'nodejs-backend-patterns', group: 'Backend & API', roleVi: 'Tổ chức kiến trúc phân lớp ExpressJS (Routes -> Controllers -> Services)' },
-  { name: 'auth-implementation-patterns', group: 'Secure App Builder', roleVi: 'Bảo mật xác thực JWT, băm mật khẩu bcrypt & kiểm soát truy cập 4 vai trò RBAC' },
-  { name: 'database-design', group: 'Backend & DB', roleVi: 'Chuẩn hóa lược đồ 12 bảng dữ liệu quan hệ & khóa đối chiếu on-chain' },
-  { name: 'blockchain-developer', group: 'Web3 & RWA', roleVi: 'Kiến trúc tích hợp EVM, ethers.js v6, MetaMask và lưu trữ phân tán IPFS' },
-  { name: 'solidity-security', group: 'Web3 & RWA', roleVi: 'Bảo mật Smart Contract ERC-3643 & ERC-4626 (chống Reentrancy, kiểm soát quyền)' },
-  { name: 'web3-testing', group: 'Web3 & QA', roleVi: 'Kiểm thử tự động hợp đồng thông minh trên môi trường Hardhat EVM' },
 ];
