@@ -559,12 +559,21 @@ router.get('/marketplace/transactions', async (req, res) => {
     const [transactions, holdings] = await Promise.all([
       prisma.tokenTransaction.findMany({
         include: {
-          assetToken: { include: { asset: { select: { assetCode: true, vehicleName: true } } } },
+          assetToken: {
+            select: {
+              id: true,
+              tokenSymbol: true,
+              contractAddress: true,
+              vaultAddress: true,
+              unitPrice: true,
+              asset: { select: { id: true, assetCode: true, vehicleName: true, ownerId: true } },
+            },
+          },
           fromUser: { select: { id: true, fullName: true, walletAddress: true } },
           toUser: { select: { id: true, fullName: true, walletAddress: true } },
         },
         orderBy: { createdAt: 'desc' },
-        take: 50,
+        take: 100,
       }),
       caller.id
         ? prisma.tokenHolding.findMany({
@@ -579,21 +588,56 @@ router.get('/marketplace/transactions', async (req, res) => {
       myBalances[h.assetTokenId] = h.tokenBalance;
     }
 
-    const sanitized = transactions.map((tx) => ({
-      ...tx,
-      fromUser: isAdmin
-        ? tx.fromUser
-        : tx.fromUser
-          ? { fullName: formatPublicActor(tx.fromUser), walletAddress: formatPublicActor(tx.fromUser) }
-          : null,
-      toUser: isAdmin
-        ? tx.toUser
-        : tx.toUser
-          ? { fullName: formatPublicActor(tx.toUser), walletAddress: formatPublicActor(tx.toUser) }
-          : null,
-    }));
+    const formatActor = (u) => {
+      if (!u) return null;
+      const isSelf = Boolean(caller.id && u.id === caller.id);
+      if (isAdmin || isSelf) {
+        return { fullName: u.fullName, walletAddress: u.walletAddress, isSelf };
+      }
+      return {
+        fullName: formatPublicActor(u),
+        walletAddress: formatPublicActor(u),
+        isSelf: false,
+      };
+    };
 
-    return res.json({ success: true, piiMasked: !isAdmin, transactions: sanitized, myBalances });
+    const sanitized = transactions.map((tx) => {
+      const asset = tx.assetToken?.asset;
+      const isMine = Boolean(caller.id && (tx.fromUserId === caller.id || tx.toUserId === caller.id));
+      const isOwnVehicle = Boolean(caller.id && asset?.ownerId === caller.id);
+      return {
+        ...tx,
+        isMine,
+        isOwnVehicle,
+        assetToken: tx.assetToken
+          ? {
+              id: tx.assetToken.id,
+              tokenSymbol: tx.assetToken.tokenSymbol,
+              contractAddress: tx.assetToken.contractAddress,
+              vaultAddress: tx.assetToken.vaultAddress,
+              unitPrice: tx.assetToken.unitPrice,
+              asset: asset
+                ? {
+                    id: asset.id,
+                    assetCode: asset.assetCode,
+                    vehicleName: asset.vehicleName,
+                    ...(isAdmin ? { ownerId: asset.ownerId } : {}),
+                  }
+                : null,
+            }
+          : null,
+        fromUser: formatActor(tx.fromUser),
+        toUser: formatActor(tx.toUser),
+      };
+    });
+
+    return res.json({
+      success: true,
+      viewerRole: caller.role || 'GUEST',
+      piiMasked: !isAdmin,
+      transactions: sanitized,
+      myBalances,
+    });
   } catch (err) {
     console.error('[Marketplace GET /transactions]', err);
     return res.status(500).json({ success: false, message: 'Không thể tải lịch sử giao dịch. Vui lòng thử lại.' });

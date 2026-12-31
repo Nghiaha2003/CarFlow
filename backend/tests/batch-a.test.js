@@ -125,18 +125,53 @@ try {
   assert.equal(approveNoDocRes.status, 400);
   assert.equal(approveNoDocBody.code, 'MISSING_LEGAL_DOCUMENTS');
 
-  // 5. Test Mục 12: /marketplace/transactions returns myBalances
+  // 5. Test Mục 12 + Enriched /marketplace/transactions (viewerRole, isMine, isSelf, isOwnVehicle, receipt metadata)
   const guestTxBody = await (await fetch(`${baseUrl}/api/v1/marketplace/transactions`)).json();
   assert.deepEqual(guestTxBody.myBalances, {});
+  assert.equal(guestTxBody.viewerRole, 'GUEST');
+  assert.equal(guestTxBody.piiMasked, true);
+  if (guestTxBody.transactions.length > 0) {
+    const sample = guestTxBody.transactions[0];
+    assert.equal(sample.isMine, false);
+    assert.ok(sample.createdAt, 'Transaction must include createdAt');
+    assert.ok(sample.transactionStatus, 'Transaction must include transactionStatus');
+    assert.ok(sample.assetToken?.contractAddress, 'Transaction must include ERC-3643 contractAddress');
+    assert.equal(sample.assetToken?.asset?.ownerId, undefined, 'Guest must not see asset ownerId');
+  }
 
   const invTxBody = await (
     await fetch(`${baseUrl}/api/v1/marketplace/transactions`, { headers: hdr(investor) })
   ).json();
+  assert.equal(invTxBody.viewerRole, 'INVESTOR');
   assert.equal(typeof invTxBody.myBalances, 'object');
   const invHoldingCount = await prisma.tokenHolding.count({
     where: { investorId: investor.id, tokenBalance: { gt: 0 } },
   });
   assert.equal(Object.keys(invTxBody.myBalances).length, invHoldingCount);
+  const invOwnTx = invTxBody.transactions.find((t) => t.isMine);
+  if (invOwnTx) {
+    assert.ok(
+      invOwnTx.fromUser?.isSelf || invOwnTx.toUser?.isSelf,
+      'Investor own transaction must mark isSelf=true on their side'
+    );
+  }
+  const invOtherTx = invTxBody.transactions.find((t) => !t.isMine && t.toUser);
+  if (invOtherTx) {
+    assert.equal(invOtherTx.toUser.isSelf, false);
+    assert.ok(
+      invOtherTx.toUser.fullName.startsWith('0x') || invOtherTx.toUser.fullName.includes('***'),
+      'Other users must stay masked for investor'
+    );
+  }
+
+  const ownerTxBody = await (
+    await fetch(`${baseUrl}/api/v1/marketplace/transactions`, { headers: hdr(owner) })
+  ).json();
+  assert.equal(ownerTxBody.viewerRole, 'OWNER');
+  assert.ok(
+    ownerTxBody.transactions.every((t) => typeof t.isOwnVehicle === 'boolean'),
+    'Owner response must include isOwnVehicle boolean'
+  );
 
   console.log('PASS: All Batch A assertions verified (KYC revoke, maintenance CID, RPC guard, doc guard, myBalances).');
 } finally {
