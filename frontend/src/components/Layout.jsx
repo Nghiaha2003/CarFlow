@@ -116,11 +116,16 @@ export default function Layout({ children }) {
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full bg-navy-950 border-r border-white/10 w-[264px] select-none">
-      <div className="px-6 py-5 border-b border-white/10 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center">
-          <Zap className="w-5 h-5 text-teal-400" />
+      <Link
+        to="/"
+        onClick={() => setMobileOpen(false)}
+        aria-label={lang === 'vi' ? 'CarFlow RWA — Về trang chủ' : 'CarFlow RWA — Back to Home'}
+        className="px-6 py-5 border-b border-white/10 flex items-center gap-3 hover:bg-white/5 transition group"
+      >
+        <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 group-hover:border-teal-400/40 flex items-center justify-center shrink-0 transition">
+          <Zap className="w-5 h-5 text-teal-400" aria-hidden="true" />
         </div>
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <span className="font-extrabold text-lg tracking-tight text-slate-100">CarFlow</span>
             <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-teal-400/10 text-teal-300 border border-teal-400/30">
@@ -128,13 +133,13 @@ export default function Layout({ children }) {
             </span>
           </div>
           <div className="flex items-center gap-1.5 mt-0.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+            <span className="text-[10px] font-semibold tracking-wider text-slate-300 uppercase whitespace-nowrap">
               {t.brandSub}
             </span>
           </div>
         </div>
-      </div>
+      </Link>
 
       <div className="flex-1 overflow-y-auto px-3.5 py-5">
         <p className="px-3 mb-2.5 text-[11px] font-bold tracking-widest text-slate-400 uppercase">
@@ -238,8 +243,8 @@ export default function Layout({ children }) {
       )}
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-[72px] bg-white border-b border-slate-200 px-3 sm:px-4 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-30">
-          <div className="flex items-center gap-2 sm:gap-3 flex-1 max-w-xl min-w-0">
+        <header className="h-[72px] bg-white border-b border-slate-200 px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-30">
+          <div className="flex items-center gap-2 sm:gap-3 flex-1 max-w-md xl:max-w-[340px] min-w-0">
             <button
               type="button"
               aria-label={lang === 'vi' ? 'Thu/mở thanh điều hướng' : 'Toggle sidebar'}
@@ -297,6 +302,32 @@ export default function Layout({ children }) {
               />
             </div>
           </div>
+
+          <nav
+            aria-label={lang === 'vi' ? 'Thông tin công ty và pháp lý' : 'Company and legal links'}
+            className="hidden xl:flex items-center gap-0.5 shrink-0"
+          >
+            {[
+              { to: '/about', vi: 'Về chúng tôi', en: 'About Us' },
+              { to: '/terms', vi: 'Điều khoản', en: 'Terms' },
+              { to: '/privacy', vi: 'Bảo mật & Pháp lý', en: 'Privacy & Legal' },
+              { to: '/contact', vi: 'Liên hệ', en: 'Contact' },
+            ].map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `whitespace-nowrap inline-flex items-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+                    isActive
+                      ? 'bg-teal-50 text-teal-900'
+                      : 'text-slate-600 hover:text-navy-900 hover:bg-slate-100'
+                  }`
+                }
+              >
+                {lang === 'vi' ? item.vi : item.en}
+              </NavLink>
+            ))}
+          </nav>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button

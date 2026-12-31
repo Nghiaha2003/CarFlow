@@ -23,7 +23,6 @@ const COPY = {
     terms: 'Điều khoản sử dụng',
     privacy: 'Chính sách bảo mật & Pháp lý',
     copyright: '© 2026 Công ty Cổ phần Công nghệ CarFlow RWA. Bảo lưu mọi quyền.',
-    metaNote: 'Đơn vị hiển thị: VNĐ (1 USD = 25.000 VNĐ) · Chuẩn ERC-3643 & ERC-4626',
     compactLinks: {
       about: 'Về chúng tôi',
       terms: 'Điều khoản',
@@ -50,7 +49,6 @@ const COPY = {
     terms: 'Terms of Service',
     privacy: 'Privacy & Legal Framework',
     copyright: '© 2026 CarFlow RWA Technology JSC. All rights reserved.',
-    metaNote: 'Display unit: VNĐ (1 USD = 25,000 VNĐ) · ERC-3643 & ERC-4626',
     compactLinks: {
       about: 'About Us',
       terms: 'Terms',
@@ -251,9 +249,8 @@ export default function Footer({ variant = 'full' }) {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400">
+        <div className="mt-10 pt-6 border-t border-white/10 text-xs text-slate-400">
           <p>{c.copyright}</p>
-          <p>{c.metaNote}</p>
         </div>
       </div>
     </footer>
