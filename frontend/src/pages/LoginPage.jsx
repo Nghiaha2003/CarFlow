@@ -126,7 +126,7 @@ export default function LoginPage() {
       </div>
 
       {/* Center Auth Vault Card matching Fig 5.16 */}
-      <div className="relative z-10 w-full max-w-[520px] mx-auto my-8">
+      <div className="relative z-10 w-full max-w-[520px] mx-auto my-8 cf-page-in">
         <div className="text-center mb-7">
           <div className="inline-flex items-center gap-2.5 mb-5">
             <div className="w-11 h-11 rounded-2xl bg-teal-600 shadow-lg shadow-teal-600/30 flex items-center justify-center">
@@ -137,28 +137,30 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">
-            {mode === 'login'
-              ? lang === 'vi'
-                ? 'Chào mừng trở lại.'
-                : 'Welcome back.'
-              : lang === 'vi'
-              ? 'Tạo tài khoản RWA.'
-              : 'Create RWA Account.'}
-          </h1>
-          <p className="text-sm text-slate-300 mt-1.5">
-            {mode === 'login'
-              ? lang === 'vi'
-                ? 'Nhập thông tin xác thực để truy cập kho tài sản số của bạn.'
-                : 'Enter your credentials to access your vault.'
-              : lang === 'vi'
-              ? 'Đăng ký tham gia hệ sinh thái phương tiện mã hóa chuẩn ERC-3643.'
-              : 'Register to access the compliant ERC-3643 vehicle ecosystem.'}
-          </p>
+          <div key={mode} className="cf-tab-in">
+            <h1 className="text-3xl font-extrabold tracking-tight text-white">
+              {mode === 'login'
+                ? lang === 'vi'
+                  ? 'Chào mừng trở lại.'
+                  : 'Welcome back.'
+                : lang === 'vi'
+                ? 'Tạo tài khoản RWA.'
+                : 'Create RWA Account.'}
+            </h1>
+            <p className="text-sm text-slate-300 mt-1.5">
+              {mode === 'login'
+                ? lang === 'vi'
+                  ? 'Nhập thông tin xác thực để truy cập kho tài sản số của bạn.'
+                  : 'Enter your credentials to access your vault.'
+                : lang === 'vi'
+                ? 'Đăng ký tham gia hệ sinh thái phương tiện mã hóa chuẩn ERC-3643.'
+                : 'Register to access the compliant ERC-3643 vehicle ecosystem.'}
+            </p>
+          </div>
         </div>
 
         <div className="rounded-3xl bg-navy-900/95 border border-white/10 shadow-2xl overflow-hidden">
-          <form onSubmit={handleSubmit} noValidate className="p-8 space-y-4">
+          <form key={mode} onSubmit={handleSubmit} noValidate className="p-8 space-y-4 cf-tab-in">
             {error && (
               <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-medium flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -186,7 +188,7 @@ export default function LoginPage() {
                       placeholder="Nguyễn Văn A"
                       aria-invalid={!!fieldErrors.fullName}
                       aria-describedby={fieldErrors.fullName ? 'field-fullname-error' : undefined}
-                      className={`w-full pl-10 pr-4 py-3 rounded-xl bg-navy-950 border text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-400 ${fieldErrors.fullName ? 'border-rose-500' : 'border-slate-800'}`}
+                      className={`w-full pl-10 pr-4 py-3 rounded-xl bg-navy-950 border text-sm text-white placeholder:text-slate-500 transition-colors duration-150 focus:outline-none focus:border-teal-400 ${fieldErrors.fullName ? 'border-rose-500' : 'border-slate-800'}`}
                     />
                   </div>
                   {fieldErrors.fullName && (
@@ -231,7 +233,7 @@ export default function LoginPage() {
                         placeholder="0XXXXXXXXX"
                         aria-invalid={!!fieldErrors.phone}
                         aria-describedby={fieldErrors.phone ? 'field-phone-error' : undefined}
-                        className={`w-full pl-9 pr-3 py-3 rounded-xl bg-navy-950 border text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-400 ${fieldErrors.phone ? 'border-rose-500' : 'border-slate-800'}`}
+                        className={`w-full pl-9 pr-3 py-3 rounded-xl bg-navy-950 border text-xs text-white placeholder:text-slate-500 transition-colors duration-150 focus:outline-none focus:border-teal-400 ${fieldErrors.phone ? 'border-rose-500' : 'border-slate-800'}`}
                       />
                     </div>
                     {fieldErrors.phone && (
@@ -262,7 +264,7 @@ export default function LoginPage() {
                   placeholder="investor@carflow.vn"
                   aria-invalid={!!fieldErrors.email}
                   aria-describedby={fieldErrors.email ? 'field-email-error' : undefined}
-                  className={`w-full pl-10 pr-4 py-3 rounded-xl bg-navy-950 border text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-400 ${fieldErrors.email ? 'border-rose-500' : 'border-slate-800'}`}
+                  className={`w-full pl-10 pr-4 py-3 rounded-xl bg-navy-950 border text-sm text-white placeholder:text-slate-500 transition-colors duration-150 focus:outline-none focus:border-teal-400 ${fieldErrors.email ? 'border-rose-500' : 'border-slate-800'}`}
                 />
               </div>
               {fieldErrors.email && (
@@ -297,7 +299,7 @@ export default function LoginPage() {
                   placeholder="••••••••"
                   aria-invalid={!!fieldErrors.password}
                   aria-describedby={fieldErrors.password ? 'field-password-error' : undefined}
-                  className={`w-full pl-10 pr-4 py-3 rounded-xl bg-navy-950 border text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-400 ${fieldErrors.password ? 'border-rose-500' : 'border-slate-800'}`}
+                  className={`w-full pl-10 pr-4 py-3 rounded-xl bg-navy-950 border text-sm text-white placeholder:text-slate-500 transition-colors duration-150 focus:outline-none focus:border-teal-400 ${fieldErrors.password ? 'border-rose-500' : 'border-slate-800'}`}
                 />
               </div>
               {fieldErrors.password && (
@@ -310,7 +312,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white text-sm font-extrabold tracking-wider uppercase transition flex items-center justify-center gap-2 shadow-lg shadow-teal-600/25 mt-2"
+              className="group w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white text-sm font-extrabold tracking-wider uppercase cf-btn-press flex items-center justify-center gap-2 shadow-lg shadow-teal-600/25 mt-2"
             >
               <span>
                 {busy
@@ -325,7 +327,7 @@ export default function LoginPage() {
                   ? 'ĐĂNG KÝ TÀI KHOẢN'
                   : 'CREATE ACCOUNT'}
               </span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
             </button>
 
             {/* Quick 4-Role Switcher for Thesis Demo */}
@@ -345,7 +347,7 @@ export default function LoginPage() {
                     type="button"
                     disabled={busy}
                     onClick={() => handleQuickDemo(acc.email)}
-                    className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-slate-800 text-left transition"
+                    className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-slate-800 hover:border-teal-400/40 text-left cf-btn-press"
                   >
                     <div className="text-xs font-bold text-white">{acc.label}</div>
                     <div className="text-[10px] text-slate-400 truncate">{acc.roleDesc}</div>

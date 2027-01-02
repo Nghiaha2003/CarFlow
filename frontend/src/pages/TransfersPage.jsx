@@ -307,7 +307,7 @@ export default function TransfersPage() {
             type="button"
             disabled={filteredTxs.length === 0}
             onClick={handleExportCsv}
-            className="min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-xs font-bold text-slate-800 transition"
+            className="min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-xs font-bold text-slate-800 cf-btn-press"
           >
             <Download className="w-4 h-4" aria-hidden="true" />
             <span>{vi ? 'Xuất CSV' : 'Export CSV'}</span>
@@ -317,7 +317,7 @@ export default function TransfersPage() {
             <button
               type="button"
               onClick={() => setTransferModalOpen(true)}
-              className="min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm transition"
+              className="min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm cf-btn-press"
             >
               <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
               <span>{vi ? 'Chuyển nhượng cổ phần' : 'Transfer Shares'}</span>
@@ -366,7 +366,7 @@ export default function TransfersPage() {
 
       {/* 4 KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm cf-card-subtle">
           <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-600">
             <span>{vi ? 'Tổng giao dịch' : 'Transactions'}</span>
             <Receipt className="w-4 h-4 text-teal-700" aria-hidden="true" />
@@ -376,7 +376,7 @@ export default function TransfersPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm cf-card-subtle">
           <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-600">
             <span>{vi ? 'Tổng khối lượng' : 'Total Volume'}</span>
             <TrendingUp className="w-4 h-4 text-teal-700" aria-hidden="true" />
@@ -386,7 +386,7 @@ export default function TransfersPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm cf-card-subtle">
           <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-600">
             <span>{vi ? 'Cổ tức đã chia' : 'Dividends Paid'}</span>
             <Coins className="w-4 h-4 text-emerald-700" aria-hidden="true" />
@@ -396,7 +396,7 @@ export default function TransfersPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm cf-card-subtle">
           <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-600">
             <span>{vi ? 'Xác thực On-chain' : 'On-Chain Rate'}</span>
             <ShieldCheck className="w-4 h-4 text-emerald-600" aria-hidden="true" />
@@ -426,7 +426,7 @@ export default function TransfersPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-extrabold transition inline-flex items-center gap-2 ${
+                className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-extrabold transition-all duration-200 cf-btn-press inline-flex items-center gap-2 ${
                   active ? 'bg-navy-900 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100'
                 }`}
               >
@@ -509,7 +509,7 @@ export default function TransfersPage() {
                   setTypeFilter('ALL');
                   setVehicleFilter('ALL');
                 }}
-                className="min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700 transition"
+                className="min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700 cf-btn-press"
               >
                 {vi ? 'Xóa lọc' : 'Reset'}
               </button>
@@ -562,7 +562,7 @@ export default function TransfersPage() {
             </div>
           </div>
         ) : (
-          <>
+          <div key={`${activeTab}-${typeFilter}-${vehicleFilter}`} className="cf-tab-in">
             {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
@@ -595,7 +595,7 @@ export default function TransfersPage() {
                       <tr
                         key={tx.id}
                         onClick={() => setSelectedTx(tx)}
-                        className="hover:bg-slate-50/90 cursor-pointer transition"
+                        className="cf-row-hover cursor-pointer"
                       >
                         <td className="py-3 pr-2 text-slate-600 tabular-nums whitespace-nowrap text-[11px]">
                           {formatCompactTime(tx.createdAt, vi)}
@@ -658,7 +658,7 @@ export default function TransfersPage() {
                                 type="button"
                                 onClick={(e) => handleCopyHash(e, tx.id, tx.blockchainTxHash)}
                                 title={tx.blockchainTxHash}
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-50 border border-slate-200 hover:border-teal-600 font-mono text-[11px] text-slate-700 transition"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-50 border border-slate-200 hover:border-teal-600 font-mono text-[11px] text-slate-700 cf-btn-press"
                               >
                                 <span>
                                   {tx.blockchainTxHash.slice(0, 6)}...{tx.blockchainTxHash.slice(-4)}
@@ -677,7 +677,7 @@ export default function TransfersPage() {
                                 e.stopPropagation();
                                 setSelectedTx(tx);
                               }}
-                              className="inline-flex items-center justify-center min-w-[30px] min-h-[30px] rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-900 transition"
+                              className="inline-flex items-center justify-center min-w-[30px] min-h-[30px] rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-900 cf-btn-press"
                             >
                               <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -703,7 +703,7 @@ export default function TransfersPage() {
                 return (
                   <div
                     key={tx.id}
-                    className="rounded-2xl bg-slate-50 border border-slate-200/90 p-4 space-y-2.5 text-xs"
+                    className="rounded-2xl bg-slate-50 border border-slate-200/90 p-4 space-y-2.5 text-xs cf-card-subtle"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className={`px-2 py-0.5 rounded font-bold ${meta.cls}`}>
@@ -778,7 +778,7 @@ export default function TransfersPage() {
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-bold inline-flex items-center gap-1"
+                    className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-bold inline-flex items-center gap-1 cf-btn-press"
                   >
                     <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                     <span>{vi ? 'Trước' : 'Prev'}</span>
@@ -790,7 +790,7 @@ export default function TransfersPage() {
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-bold inline-flex items-center gap-1"
+                    className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-bold inline-flex items-center gap-1 cf-btn-press"
                   >
                     <span>{vi ? 'Sau' : 'Next'}</span>
                     <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -798,7 +798,7 @@ export default function TransfersPage() {
                 </div>
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
 

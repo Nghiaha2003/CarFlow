@@ -590,7 +590,7 @@ export default function MyVehiclesPage() {
             <button
               type="submit"
               disabled={submittingAsset || pendingDocs.length === 0}
-              className="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-extrabold uppercase tracking-wider transition"
+              className="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-extrabold uppercase tracking-wider cf-btn-press"
             >
               {submittingAsset
                 ? lang === 'vi'
@@ -634,7 +634,7 @@ export default function MyVehiclesPage() {
             assets.map((asset) => (
               <div
                 key={asset.id}
-                className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-4"
+                className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm cf-card-subtle space-y-4"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
@@ -707,7 +707,7 @@ export default function MyVehiclesPage() {
                             type="button"
                             disabled={resubmittingId === asset.id}
                             onClick={() => handleResubmit(asset)}
-                            className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold transition"
+                            className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold cf-btn-press"
                           >
                             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>
@@ -770,7 +770,7 @@ export default function MyVehiclesPage() {
                   {asset.documents?.map((doc) => (
                     <div
                       key={doc.id}
-                      className="p-2.5 rounded-xl bg-white border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                      className="p-2.5 rounded-xl bg-white border border-slate-200/80 cf-card-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                     >
                       <div className="min-w-0 flex items-start gap-2.5">
                         {/\.(png|jpe?g|webp|gif)$/i.test(doc.fileName || '') && doc.fileUrl && (
@@ -822,7 +822,7 @@ export default function MyVehiclesPage() {
                         <option value="insurance">Bảo hiểm vật chất (insurance)</option>
                       </select>
 
-                      <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 transition">
+                      <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 cf-btn-press">
                         <UploadCloud className="w-3.5 h-3.5 text-brand-blue" />
                         <span>{lang === 'vi' ? 'Chọn tệp tải lên IPFS' : 'Upload File to IPFS'}</span>
                         <input
@@ -841,7 +841,7 @@ export default function MyVehiclesPage() {
                         type="button"
                         disabled={uploadingAssetId === asset.id}
                         onClick={() => handleFileUpload(asset.id, null)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-bold transition"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-bold cf-btn-press"
                       >
                         <span>
                           {uploadingAssetId === asset.id

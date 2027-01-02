@@ -187,7 +187,7 @@ export default function InvestmentsPage() {
               {pools.map((p, idx) => (
                 <div
                   key={p.segment}
-                  className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between space-y-5"
+                  className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm cf-card-interactive flex flex-col justify-between space-y-5"
                 >
                   <div>
                     <div className={`w-12 h-1.5 rounded-full ${poolBarColors[idx % 3]} mb-4`} />
@@ -203,7 +203,7 @@ export default function InvestmentsPage() {
                       </div>
                       <div className="w-full h-1.5 rounded-full bg-slate-100 mt-2 overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${poolBarColors[idx % 3]}`}
+                          className={`h-full rounded-full transition-all duration-500 ease-out ${poolBarColors[idx % 3]}`}
                           style={{ width: `${Math.min(100, p.avgApr * 6)}%` }}
                         />
                       </div>
@@ -231,10 +231,10 @@ export default function InvestmentsPage() {
                     </div>
                     <Link
                       to="/marketplace"
-                      className="inline-flex items-center justify-center gap-1.5 w-full min-h-[44px] sm:min-h-[38px] py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-extrabold uppercase tracking-wide whitespace-nowrap transition"
+                      className="group inline-flex items-center justify-center gap-1.5 w-full min-h-[44px] sm:min-h-[38px] py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-extrabold uppercase tracking-wide whitespace-nowrap cf-btn-press"
                     >
                       <span>{c.openPool}</span>
-                      <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
@@ -255,7 +255,7 @@ export default function InvestmentsPage() {
                 {positions.map((pos) => (
                   <div
                     key={pos.holdingId}
-                    className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 cf-card-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
@@ -346,7 +346,7 @@ export default function InvestmentsPage() {
             type="button"
             disabled={claiming || summary.totalClaimableUsd <= 0}
             onClick={handleWithdrawEarnings}
-            className="w-full min-h-[44px] py-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white text-xs font-extrabold uppercase tracking-widest transition shadow-sm"
+            className="w-full min-h-[44px] py-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white text-xs font-extrabold uppercase tracking-widest cf-btn-press shadow-sm"
           >
             {claiming ? c.withdrawingBtn : c.withdrawBtn}
           </button>

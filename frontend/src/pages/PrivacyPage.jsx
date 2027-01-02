@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Lock } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import PublicPageShell from '../components/PublicPageShell';
 
 const COPY = {
   vi: {
@@ -74,51 +73,55 @@ export default function PrivacyPage() {
   const c = COPY[lang] || COPY.vi;
 
   return (
-    <PublicPageShell>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
-        <header className="space-y-3 border-b border-white/10 pb-8">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-300 bg-teal-400/10 border border-teal-400/20 px-3 py-1 rounded-full">
-            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{c.badge}</span>
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-100">
-            {c.title}
-          </h1>
-          <p className="text-xs font-semibold text-slate-400">{c.updated}</p>
-          <p className="text-sm text-slate-300 leading-relaxed pt-1">{c.intro}</p>
-        </header>
+    <div className="max-w-4xl mx-auto space-y-6">
+      <header className="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-3">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full">
+          <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>{c.badge}</span>
+        </span>
+        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+          {c.title}
+        </h1>
+        <p className="text-xs font-semibold text-slate-500">{c.updated}</p>
+        <p className="text-sm text-slate-600 leading-relaxed pt-1">{c.intro}</p>
+      </header>
 
-        <div className="space-y-6">
-          {c.sections.map((sec) => (
-            <section
-              key={sec.heading}
-              className="rounded-2xl bg-white/5 border border-white/10 p-6 space-y-2.5"
-            >
-              <h2 className="text-base sm:text-lg font-extrabold text-slate-100">{sec.heading}</h2>
-              <p className="text-sm text-slate-300 leading-relaxed">{sec.body}</p>
-            </section>
-          ))}
-        </div>
-
-        <aside className="rounded-2xl bg-teal-400/10 border border-teal-400/25 p-5 flex items-start gap-3">
-          <Lock className="w-5 h-5 text-teal-300 shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="space-y-1">
-            <h2 className="text-sm font-extrabold text-teal-200">{c.badgeBoxTitle}</h2>
-            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{c.badgeBoxText}</p>
-          </div>
-        </aside>
-
-        <div className="pt-4 flex flex-wrap items-center gap-3 text-xs">
-          <span className="text-slate-400 font-semibold">{c.relatedLabel}</span>
-          <Link to="/terms" className="text-teal-300 hover:underline font-bold">
-            {c.termsLink}
-          </Link>
-          <span className="text-slate-600">·</span>
-          <Link to="/contact" className="text-teal-300 hover:underline font-bold">
-            {c.contactLink}
-          </Link>
-        </div>
+      <div className="space-y-4">
+        {c.sections.map((sec) => (
+          <section
+            key={sec.heading}
+            className="rounded-2xl bg-white border border-slate-200/90 p-6 shadow-sm cf-card-subtle space-y-2.5"
+          >
+            <h2 className="text-base sm:text-lg font-extrabold text-slate-900">{sec.heading}</h2>
+            <p className="text-sm text-slate-600 leading-relaxed">{sec.body}</p>
+          </section>
+        ))}
       </div>
-    </PublicPageShell>
+
+      <aside className="rounded-2xl bg-teal-50 border border-teal-200 p-5 flex items-start gap-3">
+        <Lock className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="space-y-1">
+          <h2 className="text-sm font-extrabold text-teal-900">{c.badgeBoxTitle}</h2>
+          <p className="text-xs sm:text-sm text-teal-900/90 leading-relaxed">{c.badgeBoxText}</p>
+        </div>
+      </aside>
+
+      <div className="pt-2 flex flex-wrap items-center gap-3 text-sm">
+        <span className="text-slate-600 font-semibold">{c.relatedLabel}</span>
+        <Link
+          to="/terms"
+          className="text-teal-700 hover:text-teal-800 hover:underline underline-offset-4 font-bold transition-colors duration-150"
+        >
+          {c.termsLink}
+        </Link>
+        <span className="text-slate-400">·</span>
+        <Link
+          to="/contact"
+          className="text-teal-700 hover:text-teal-800 hover:underline underline-offset-4 font-bold transition-colors duration-150"
+        >
+          {c.contactLink}
+        </Link>
+      </div>
+    </div>
   );
 }

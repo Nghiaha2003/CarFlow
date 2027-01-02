@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Layers, Database, Car, Wallet, Wrench, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import PublicPageShell from '../components/PublicPageShell';
 
 const COPY = {
   vi: {
@@ -118,76 +117,85 @@ export default function AboutPage() {
   const c = COPY[lang] || COPY.vi;
 
   return (
-    <PublicPageShell>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-14">
-        <section className="max-w-3xl space-y-4">
-          <span className="inline-block text-xs font-bold uppercase tracking-wider text-teal-300 bg-teal-400/10 border border-teal-400/20 px-3 py-1 rounded-full">
-            {c.badge}
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-100 leading-tight">
-            {c.title}
-          </h1>
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">{c.subtitle}</p>
-        </section>
+    <div className="max-w-6xl mx-auto space-y-8">
+      <section className="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-4">
+        <span className="inline-block text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full">
+          {c.badge}
+        </span>
+        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 leading-tight max-w-3xl">
+          {c.title}
+        </h1>
+        <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">{c.subtitle}</p>
+      </section>
 
-        <section className="rounded-3xl bg-white/5 border border-white/10 p-6 sm:p-8 space-y-3">
-          <h2 className="text-xl font-extrabold text-slate-100">{c.missionTitle}</h2>
-          <p className="text-sm text-slate-300 leading-relaxed">{c.missionBody}</p>
-        </section>
+      <section className="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-3">
+        <h2 className="text-xl font-extrabold text-slate-900">{c.missionTitle}</h2>
+        <p className="text-sm text-slate-600 leading-relaxed">{c.missionBody}</p>
+      </section>
 
-        <section className="space-y-6">
-          <h2 className="text-xl font-extrabold text-slate-100">{c.archTitle}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {c.pillars.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.title} className="rounded-2xl bg-white/5 border border-white/10 p-6 space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-teal-400/10 border border-teal-400/20 flex items-center justify-center">
-                    <Icon className="w-5 h-5 text-teal-400" aria-hidden="true" />
-                  </div>
-                  <h3 className="text-base font-extrabold text-slate-100">{item.title}</h3>
-                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{item.desc}</p>
+      <section className="space-y-4">
+        <h2 className="text-xl font-extrabold text-slate-900">{c.archTitle}</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {c.pillars.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="rounded-2xl bg-white border border-slate-200/90 p-6 shadow-sm cf-card-subtle space-y-3"
+              >
+                <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center">
+                  <Icon className="w-5 h-5 text-teal-700" aria-hidden="true" />
                 </div>
-              );
-            })}
-          </div>
-        </section>
+                <h3 className="text-base font-extrabold text-slate-900">{item.title}</h3>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
-        <section className="space-y-6">
-          <h2 className="text-xl font-extrabold text-slate-100">{c.rolesTitle}</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {c.roles.map((role) => {
-              const Icon = role.icon;
-              return (
-                <div key={role.name} className="rounded-2xl bg-white/5 border border-white/10 p-5 space-y-2.5">
-                  <Icon className="w-5 h-5 text-teal-400" aria-hidden="true" />
-                  <h3 className="text-sm font-extrabold text-slate-100">{role.name}</h3>
-                  <p className="text-xs text-slate-300 leading-relaxed">{role.desc}</p>
+      <section className="space-y-4">
+        <h2 className="text-xl font-extrabold text-slate-900">{c.rolesTitle}</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {c.roles.map((role) => {
+            const Icon = role.icon;
+            return (
+              <div
+                key={role.name}
+                className="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-sm cf-card-subtle space-y-2.5"
+              >
+                <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center">
+                  <Icon className="w-5 h-5 text-teal-700" aria-hidden="true" />
                 </div>
-              );
-            })}
-          </div>
-        </section>
+                <h3 className="text-sm font-extrabold text-slate-900">{role.name}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{role.desc}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
-        <section className="rounded-3xl bg-teal-400/10 border border-teal-400/25 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <h2 className="text-lg sm:text-xl font-extrabold text-slate-100">{c.ctaTitle}</h2>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              to="/marketplace"
-              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-navy-950 text-xs sm:text-sm font-extrabold transition"
-            >
-              <span>{c.ctaPrimary}</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
-            <Link
-              to="/contact"
-              className="min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-100 text-xs sm:text-sm font-bold transition"
-            >
-              {c.ctaSecondary}
-            </Link>
-          </div>
-        </section>
-      </div>
-    </PublicPageShell>
+      <section className="rounded-3xl bg-navy-900 border border-navy-800 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <h2 className="text-lg sm:text-xl font-extrabold text-white">{c.ctaTitle}</h2>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to="/marketplace"
+            className="group min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-navy-950 text-xs sm:text-sm font-extrabold cf-btn-press"
+          >
+            <span>{c.ctaPrimary}</span>
+            <ArrowRight
+              className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </Link>
+          <Link
+            to="/contact"
+            className="min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-bold cf-btn-press"
+          >
+            {c.ctaSecondary}
+          </Link>
+        </div>
+      </section>
+    </div>
   );
 }

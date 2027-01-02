@@ -484,14 +484,14 @@ export default function OnboardingTab({
 
       {rejectTarget && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 cf-backdrop-in"
           onClick={closeRejectModal}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="reject-modal-title"
-            className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl space-y-4"
+            className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl space-y-4 cf-modal-in"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -510,7 +510,7 @@ export default function OnboardingTab({
                 aria-label={lang === 'vi' ? 'Đóng cửa sổ' : 'Close dialog'}
                 disabled={isRejectBusy}
                 onClick={closeRejectModal}
-                className="min-w-[36px] min-h-[36px] rounded-xl border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600 transition"
+                className="min-w-[36px] min-h-[36px] rounded-xl border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600 cf-btn-press"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -575,14 +575,14 @@ export default function OnboardingTab({
                   type="button"
                   disabled={isRejectBusy}
                   onClick={closeRejectModal}
-                  className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition"
+                  className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold cf-btn-press"
                 >
                   {lang === 'vi' ? 'Hủy' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
                   disabled={!rejectReason.trim() || isRejectBusy}
-                  className="min-h-[42px] px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-extrabold uppercase tracking-wider transition"
+                  className="min-h-[42px] px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-extrabold uppercase tracking-wider cf-btn-press"
                 >
                   {isRejectBusy
                     ? lang === 'vi'

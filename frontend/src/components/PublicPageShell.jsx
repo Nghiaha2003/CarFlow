@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Zap, Globe, ArrowRight, Menu, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -16,30 +16,31 @@ const NAV_ITEMS = [
 export default function PublicPageShell({ children }) {
   const { lang, setLang } = useLanguage();
   const { user } = useAuth();
+  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const vi = lang === 'vi';
 
   const navClass = ({ isActive }) =>
-    `whitespace-nowrap inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-      isActive ? 'bg-white/10 text-teal-300' : 'text-slate-300 hover:text-white hover:bg-white/5'
+    `whitespace-nowrap inline-flex items-center min-h-[36px] px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all duration-150 ${
+      isActive ? 'bg-teal-50 text-teal-900' : 'text-slate-700 hover:text-navy-900 hover:bg-slate-100'
     }`;
 
   const mobileNavClass = ({ isActive }) =>
-    `flex items-center min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold transition ${
-      isActive ? 'bg-white/10 text-teal-300' : 'text-slate-200 hover:text-white hover:bg-white/5'
+    `flex items-center min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold transition-colors duration-150 ${
+      isActive ? 'bg-teal-50 text-teal-900' : 'text-slate-700 hover:text-navy-900 hover:bg-slate-100'
     }`;
 
   return (
-    <div className="min-h-screen bg-navy-950 text-slate-100 flex flex-col">
-      <header className="border-b border-white/10 sticky top-0 z-30 bg-navy-950/95 backdrop-blur">
+    <div className="min-h-screen bg-slate-100 text-slate-900 flex flex-col">
+      <header className="border-b border-slate-200 sticky top-0 z-30 bg-white/95 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <Link to="/" className="inline-flex items-center gap-2.5 shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center">
+          <Link to="/" className="group inline-flex items-center gap-2.5 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-navy-950 border border-navy-800 group-hover:border-teal-500/60 flex items-center justify-center transition-colors duration-150">
               <Zap className="w-5 h-5 text-teal-400" aria-hidden="true" />
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="font-extrabold text-lg tracking-tight text-slate-100">CarFlow</span>
-              <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-teal-400/10 text-teal-300 border border-teal-400/30">
+              <span className="font-extrabold text-lg tracking-tight text-slate-900">CarFlow</span>
+              <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">
                 RWA
               </span>
             </div>
@@ -47,7 +48,7 @@ export default function PublicPageShell({ children }) {
 
           <nav
             aria-label={vi ? 'Điều hướng chính' : 'Primary navigation'}
-            className="hidden md:flex items-center gap-1"
+            className="hidden md:flex items-center gap-2"
           >
             {NAV_ITEMS.map((item) => (
               <NavLink key={item.to} to={item.to} className={navClass}>
@@ -61,19 +62,19 @@ export default function PublicPageShell({ children }) {
               type="button"
               data-testid="lang-toggle"
               onClick={() => setLang((prev) => (prev === 'vi' ? 'en' : 'vi'))}
-              className="min-h-[44px] sm:min-h-[36px] whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 transition"
+              className="min-h-[44px] sm:min-h-[36px] whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 cf-btn-press"
             >
-              <Globe className="w-3.5 h-3.5 text-teal-400 shrink-0" aria-hidden="true" />
+              <Globe className="w-3.5 h-3.5 text-teal-700 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">{vi ? 'Ngôn ngữ: ' : 'Lang: '}</span>
               <span>{lang.toUpperCase()}</span>
             </button>
 
             <Link
               to={user ? (user.role === 'OPERATOR' ? '/operations' : '/command-center') : '/login'}
-              className="hidden sm:inline-flex min-h-[36px] whitespace-nowrap items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-400 hover:bg-teal-300 text-navy-950 text-xs sm:text-sm font-extrabold transition"
+              className="group hidden sm:inline-flex min-h-[36px] whitespace-nowrap items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-bold shadow-sm cf-btn-press"
             >
               <span>{user ? (vi ? 'Vào hệ thống' : 'Open App') : vi ? 'Đăng nhập' : 'Sign In'}</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
 
             <button
@@ -81,7 +82,7 @@ export default function PublicPageShell({ children }) {
               aria-label={vi ? 'Mở menu điều hướng' : 'Toggle navigation menu'}
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition"
+              className="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 cf-btn-press"
             >
               {mobileMenuOpen ? (
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -95,7 +96,7 @@ export default function PublicPageShell({ children }) {
         {mobileMenuOpen && (
           <nav
             aria-label={vi ? 'Điều hướng di động' : 'Mobile navigation'}
-            className="md:hidden border-t border-white/10 bg-navy-950 px-4 py-3 space-y-1"
+            className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-sm cf-drawer-down"
           >
             {NAV_ITEMS.map((item) => (
               <NavLink
@@ -107,11 +108,11 @@ export default function PublicPageShell({ children }) {
                 {vi ? item.vi : item.en}
               </NavLink>
             ))}
-            <div className="pt-2 mt-2 border-t border-white/10 sm:hidden">
+            <div className="pt-2 mt-2 border-t border-slate-200 sm:hidden">
               <Link
                 to={user ? (user.role === 'OPERATOR' ? '/operations' : '/command-center') : '/login'}
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-navy-950 text-sm font-extrabold transition"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold shadow-sm cf-btn-press"
               >
                 <span>{user ? (vi ? 'Vào hệ thống' : 'Open App') : vi ? 'Đăng nhập / Đăng ký' : 'Sign In / Register'}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -121,7 +122,11 @@ export default function PublicPageShell({ children }) {
         )}
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main className="flex-1">
+        <div key={location.pathname} className="cf-page-in">
+          {children}
+        </div>
+      </main>
 
       <Footer variant="full" />
     </div>

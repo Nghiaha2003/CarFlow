@@ -208,7 +208,7 @@ export default function MarketplacePreviewPage() {
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setSegment(seg)}
-                  className={`min-h-[44px] sm:min-h-[36px] min-w-[44px] whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
+                  className={`min-h-[44px] sm:min-h-[36px] min-w-[44px] whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 cf-btn-press ${
                     isSelected
                       ? 'bg-navy-900 text-white shadow-sm'
                       : 'text-slate-700 hover:bg-slate-100'
@@ -267,7 +267,7 @@ export default function MarketplacePreviewPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div key={segment} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 cf-tab-in">
           {filteredAssets.map((asset) => {
             const token = asset.tokens?.[0];
             const fundedPct =
@@ -289,7 +289,7 @@ export default function MarketplacePreviewPage() {
             return (
               <article
                 key={asset.id}
-                className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col"
+                className="group bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm cf-card-interactive flex flex-col"
               >
                 <div className="relative h-52 bg-slate-100 overflow-hidden">
                   {asset.imageUrl && !imgFailed ? (
@@ -301,7 +301,7 @@ export default function MarketplacePreviewPage() {
                       onError={() =>
                         setBrokenImages((prev) => ({ ...prev, [asset.id]: true }))
                       }
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                     />
                   ) : (
                     <div
@@ -379,7 +379,7 @@ export default function MarketplacePreviewPage() {
                         className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden"
                       >
                         <div
-                          className="h-full rounded-full bg-teal-700 transition-all"
+                          className="h-full rounded-full bg-teal-700 transition-all duration-500 ease-out"
                           style={{ width: fundedPct > 0 ? `${Math.max(fundedPct, 4)}%` : '0%' }}
                         />
                       </div>
@@ -417,7 +417,7 @@ export default function MarketplacePreviewPage() {
                   <Link
                     to={`/marketplace/${asset.id}`}
                     aria-label={c.ctaAria(asset.vehicleName)}
-                    className="w-full min-h-[44px] px-4 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-center text-xs font-extrabold tracking-wider uppercase transition flex items-center justify-center"
+                    className="w-full min-h-[44px] px-4 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-center text-xs font-extrabold tracking-wider uppercase cf-btn-press flex items-center justify-center"
                   >
                     {c.cta}
                   </Link>

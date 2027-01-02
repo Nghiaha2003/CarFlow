@@ -303,7 +303,7 @@ export default function CommandCenterPage() {
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setMetric(key)}
-                    className={`min-h-[44px] sm:min-h-[36px] whitespace-nowrap px-3.5 py-1.5 rounded-lg text-[11px] font-extrabold tracking-wider transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 ${
+                    className={`min-h-[44px] sm:min-h-[36px] whitespace-nowrap px-3.5 py-1.5 rounded-lg text-[11px] font-extrabold tracking-wider transition-all duration-200 cf-btn-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 ${
                       isSelected
                         ? 'bg-white text-slate-900 shadow-sm'
                         : 'text-slate-600 hover:text-slate-900'
@@ -318,10 +318,11 @@ export default function CommandCenterPage() {
 
           <div className="w-full overflow-x-auto pb-1">
             <svg
+              key={metric}
               role="img"
               aria-label={`${c.chartAria} — ${c.tabs[metric]}`}
               viewBox={`0 0 ${width} ${height}`}
-              className="w-full min-w-[520px] h-64"
+              className="w-full min-w-[520px] h-64 cf-tab-in"
             >
               <title>{`${c.chartTitle} (${c.tabs[metric]})`}</title>
               <defs>
@@ -400,7 +401,7 @@ export default function CommandCenterPage() {
                       fill={isPointActive ? '#112240' : '#0F766E'}
                       stroke="#FFFFFF"
                       strokeWidth="2"
-                      className="cursor-pointer focus:outline-none"
+                      className="cursor-pointer focus:outline-none transition-all duration-150"
                     >
                       <title>{pointDesc}</title>
                     </circle>
@@ -470,7 +471,7 @@ export default function CommandCenterPage() {
                       className="flex-1 h-5 rounded-lg bg-slate-100 overflow-hidden"
                     >
                       <div
-                        className="h-full rounded-lg bg-amber-500 transition-all"
+                        className="h-full rounded-lg bg-amber-500 transition-all duration-500 ease-out"
                         style={{ width: barWidth }}
                       />
                     </div>
@@ -484,13 +485,13 @@ export default function CommandCenterPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-3 pt-2">
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 cf-card-subtle">
               <div className="text-[10px] font-bold uppercase text-slate-600">{c.avgApr}</div>
               <div className="text-2xl font-black text-slate-900 mt-1 tabular-nums">
                 {kpis.avgApr}%
               </div>
             </div>
-            <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+            <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 cf-card-subtle">
               <div className="text-[10px] font-bold uppercase text-teal-800">{c.utilization}</div>
               <div className="text-2xl font-black text-slate-900 mt-1 tabular-nums">
                 {kpis.avgUtilization}%
@@ -513,7 +514,7 @@ export default function CommandCenterPage() {
                 </h2>
                 <Link
                   to="/admin"
-                  className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-xs font-bold text-teal-900 transition"
+                  className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-xs font-bold text-teal-900 cf-btn-press"
                 >
                   {c.reviewLink}
                 </Link>
@@ -524,7 +525,7 @@ export default function CommandCenterPage() {
                 (data.complianceQueue || []).map((u) => (
                   <div
                     key={u.id}
-                    className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-xs"
+                    className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 hover:border-teal-500/30 transition-colors duration-150 flex items-center justify-between gap-2 text-xs"
                   >
                     <div className="min-w-0">
                       <div className="font-bold text-slate-900 truncate">{u.fullName}</div>
@@ -557,7 +558,7 @@ export default function CommandCenterPage() {
                 </h2>
                 <Link
                   to={isAdmin ? '/admin' : '/my-vehicles'}
-                  className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-xs font-bold text-teal-900 transition"
+                  className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-xs font-bold text-teal-900 cf-btn-press"
                 >
                   {isAdmin ? c.mintLink : c.myVehiclesLink}
                 </Link>
@@ -568,7 +569,7 @@ export default function CommandCenterPage() {
                 (data.tokenizationPipeline || []).map((a) => (
                   <div
                     key={a.id}
-                    className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-xs"
+                    className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 hover:border-teal-500/30 transition-colors duration-150 flex items-center justify-between gap-2 text-xs"
                   >
                     <div className="min-w-0 pr-2">
                       <div className="font-bold text-slate-900 truncate" title={a.vehicleName}>
@@ -611,7 +612,7 @@ export default function CommandCenterPage() {
                 </h2>
                 <Link
                   to="/transfers"
-                  className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-xs font-bold text-teal-900 transition"
+                  className="inline-flex items-center whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-xs font-bold text-teal-900 cf-btn-press"
                 >
                   {c.allLink}
                 </Link>
@@ -622,7 +623,7 @@ export default function CommandCenterPage() {
                 (data.recentActivity || []).slice(0, 5).map((act) => (
                   <div
                     key={act.id}
-                    className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-xs"
+                    className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 hover:border-teal-500/30 transition-colors duration-150 flex items-center justify-between gap-2 text-xs"
                   >
                     <div className="min-w-0 pr-2">
                       <div className="font-bold text-slate-900 truncate" title={act.vehicleName}>

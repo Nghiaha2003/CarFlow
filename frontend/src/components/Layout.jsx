@@ -154,7 +154,7 @@ export default function Layout({ children }) {
                 to={item.to}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
-                  `group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                  `group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 ${
                     isActive
                       ? 'bg-white/10 text-white ring-1 ring-white/15 border-l-2 border-teal-400 shadow-sm'
                       : 'text-slate-300 hover:bg-white/5 hover:text-white'
@@ -163,8 +163,8 @@ export default function Layout({ children }) {
               >
                 {({ isActive }) => (
                   <>
-                    <span className="flex items-center gap-3">
-                      <Icon className={`w-4 h-4 ${isActive ? 'text-teal-400' : 'text-slate-400 group-hover:text-teal-300'}`} />
+                    <span className="flex items-center gap-3 transition-transform duration-150 group-hover:translate-x-0.5">
+                      <Icon className={`w-4 h-4 transition-colors duration-150 ${isActive ? 'text-teal-400' : 'text-slate-400 group-hover:text-teal-300'}`} />
                       <span>{item.label}</span>
                     </span>
                     {item.badge && (
@@ -206,7 +206,7 @@ export default function Layout({ children }) {
           <button
             type="button"
             onClick={handleWalletAction}
-            className="w-full py-2 px-3 rounded-xl bg-teal-700 hover:bg-teal-600 border border-teal-500/40 text-white text-xs font-bold tracking-wide transition flex items-center justify-center gap-1.5"
+            className="w-full py-2 px-3 rounded-xl bg-teal-700 hover:bg-teal-600 border border-teal-500/40 text-white text-xs font-bold tracking-wide cf-btn-press flex items-center justify-center gap-1.5"
           >
             <span>{activeWallet ? (lang === 'vi' ? 'Đổi Ví Web3' : 'Manage Wallet') : `+ ${t.connectWallet}`}</span>
           </button>
@@ -227,14 +227,14 @@ export default function Layout({ children }) {
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-slate-900/50" onClick={() => setMobileOpen(false)} />
-          <div className="relative z-10 flex">
+          <div className="fixed inset-0 bg-slate-900/50 cf-backdrop-in" onClick={() => setMobileOpen(false)} />
+          <div className="relative z-10 flex cf-drawer-left">
             {SidebarContent()}
             <button
               type="button"
               aria-label={lang === 'vi' ? 'Đóng menu' : 'Close menu'}
               onClick={() => setMobileOpen(false)}
-              className="m-3 w-9 h-9 rounded-lg bg-white text-slate-700 flex items-center justify-center shadow"
+              className="m-3 w-9 h-9 rounded-lg bg-white text-slate-700 flex items-center justify-center shadow cf-btn-press"
             >
               <X className="w-5 h-5" />
             </button>
@@ -244,7 +244,7 @@ export default function Layout({ children }) {
 
       <div className="flex-1 flex flex-col min-w-0">
         <header className="h-[72px] bg-white border-b border-slate-200 px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-30">
-          <div className="flex items-center gap-2 sm:gap-3 flex-1 max-w-md xl:max-w-[340px] min-w-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 flex-1 max-w-md xl:max-w-[300px] 2xl:max-w-[340px] min-w-0">
             <button
               type="button"
               aria-label={lang === 'vi' ? 'Thu/mở thanh điều hướng' : 'Toggle sidebar'}
@@ -256,7 +256,7 @@ export default function Layout({ children }) {
                   setSidebarCollapsed((v) => !v);
                 }
               }}
-              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center justify-center shrink-0"
+              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center justify-center shrink-0 cf-btn-press"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -275,7 +275,7 @@ export default function Layout({ children }) {
               <Search className="w-4 h-4" />
             </button>
             <div className="hidden sm:block relative flex-1 min-w-0">
-              <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 aria-label={t.searchPlaceholder}
@@ -298,14 +298,14 @@ export default function Layout({ children }) {
                   }
                 }}
                 placeholder={t.searchPlaceholder}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-sm text-slate-800 placeholder:text-slate-500 focus:outline-none focus:bg-white focus:border-teal-600"
+                className="w-full pl-9 pr-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-sm text-slate-800 placeholder:text-slate-500 focus:outline-none focus:bg-white focus:border-teal-600"
               />
             </div>
           </div>
 
           <nav
             aria-label={lang === 'vi' ? 'Thông tin công ty và pháp lý' : 'Company and legal links'}
-            className="hidden xl:flex items-center gap-0.5 shrink-0"
+            className="hidden xl:flex items-center gap-1 2xl:gap-2 shrink-0"
           >
             {[
               { to: '/about', vi: 'Về chúng tôi', en: 'About Us' },
@@ -317,10 +317,10 @@ export default function Layout({ children }) {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `whitespace-nowrap inline-flex items-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  `whitespace-nowrap inline-flex items-center min-h-[36px] px-2.5 2xl:px-3 py-1.5 rounded-lg text-sm font-semibold transition-all duration-150 ${
                     isActive
                       ? 'bg-teal-50 text-teal-900'
-                      : 'text-slate-600 hover:text-navy-900 hover:bg-slate-100'
+                      : 'text-slate-700 hover:text-navy-900 hover:bg-slate-100'
                   }`
                 }
               >
@@ -334,11 +334,11 @@ export default function Layout({ children }) {
               type="button"
               data-testid="lang-toggle"
               onClick={() => setLang((prev) => (prev === 'vi' ? 'en' : 'vi'))}
-              className="min-h-[44px] sm:min-h-[36px] whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition"
+              className="min-h-[44px] sm:min-h-[36px] whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cf-btn-press"
               title="Switch Language VI / EN"
             >
               <Globe className="w-3.5 h-3.5 text-brand-blue shrink-0" />
-              <span className="hidden sm:inline">{lang === 'vi' ? 'Ngôn ngữ: ' : 'Lang: '}</span>
+              <span className="hidden 2xl:inline">{lang === 'vi' ? 'Ngôn ngữ: ' : 'Lang: '}</span>
               <span>{lang.toUpperCase()}</span>
             </button>
 
@@ -346,13 +346,13 @@ export default function Layout({ children }) {
               <div className="flex items-center gap-2">
                 <Link
                   to="/account"
-                  className="min-h-[44px] sm:min-h-[36px] flex items-center gap-2.5 pl-2.5 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 transition"
+                  className="min-h-[44px] sm:min-h-[36px] flex items-center gap-2.5 pl-2.5 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cf-btn-press"
                 >
                   <div className="w-7 h-7 rounded-lg bg-teal-700 text-white font-bold text-xs flex items-center justify-center">
                     {user.fullName.slice(0, 2).toUpperCase()}
                   </div>
                   <div className="hidden sm:block leading-tight">
-                    <div className="text-xs font-bold text-slate-900 max-w-[130px] truncate">
+                    <div className="text-xs font-bold text-slate-900 max-w-[115px] 2xl:max-w-[130px] truncate">
                       {user.fullName}
                     </div>
                     <div className="text-[10px] font-bold text-teal-700">
@@ -368,7 +368,7 @@ export default function Layout({ children }) {
                     navigate('/login');
                   }}
                   title="Đăng xuất"
-                  className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] p-2 rounded-xl border border-slate-200 text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition flex items-center justify-center"
+                  className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] p-2 rounded-xl border border-slate-200 text-slate-600 hover:text-rose-600 hover:bg-rose-50 cf-btn-press flex items-center justify-center"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
@@ -376,7 +376,7 @@ export default function Layout({ children }) {
             ) : (
               <Link
                 to="/login"
-                className="min-h-[44px] sm:min-h-[36px] whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-bold shadow-sm transition"
+                className="min-h-[44px] sm:min-h-[36px] whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-bold shadow-sm cf-btn-press"
               >
                 <LogIn className="w-4 h-4 shrink-0" />
                 <span>{lang === 'vi' ? 'Đăng nhập' : 'Sign In'}</span>
@@ -386,7 +386,9 @@ export default function Layout({ children }) {
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
-          {children}
+          <div key={location.pathname} className="cf-page-in">
+            {children}
+          </div>
         </main>
 
         <Footer variant="compact" />

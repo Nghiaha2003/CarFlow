@@ -304,7 +304,7 @@ export default function OperationsPage() {
           <button
             type="submit"
             disabled={!canLogOps || submitting}
-            className="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white text-xs font-extrabold uppercase tracking-wider transition"
+            className="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white text-xs font-extrabold uppercase tracking-wider cf-btn-press"
           >
             {submitting
               ? lang === 'vi'
@@ -334,7 +334,7 @@ export default function OperationsPage() {
               {records.map((rec) => (
                 <div
                   key={rec.id}
-                  className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2"
+                  className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 cf-card-subtle space-y-2"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -434,7 +434,7 @@ export default function OperationsPage() {
         <button
           type="submit"
           disabled={!canLogOps || submittingIncident}
-          className="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-40 text-white text-xs font-extrabold uppercase tracking-wider transition"
+          className="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-40 text-white text-xs font-extrabold uppercase tracking-wider cf-btn-press"
         >
           {submittingIncident
             ? lang === 'vi'

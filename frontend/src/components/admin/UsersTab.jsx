@@ -29,7 +29,7 @@ export default function UsersTab({ lang, users, usersLoading, currentUserId, bus
           </thead>
           <tbody className="divide-y divide-slate-100">
             {users.map((u) => (
-              <tr key={u.id}>
+              <tr key={u.id} className="cf-row-hover">
                 <td className="py-3.5 pr-4">
                   <div className="font-bold text-slate-900">{u.fullName}</div>
                   <div className="text-slate-600">{u.email}</div>
@@ -74,7 +74,7 @@ export default function UsersTab({ lang, users, usersLoading, currentUserId, bus
                       type="button"
                       disabled={busyId === `user-${u.id}`}
                       onClick={() => onToggleStatus(u)}
-                      className={`px-3 py-1.5 rounded-lg font-bold transition disabled:opacity-40 ${
+                      className={`px-3 py-1.5 rounded-lg font-bold cf-btn-press disabled:opacity-40 ${
                         u.status === 'active'
                           ? 'border border-rose-200 text-rose-700 hover:bg-rose-50'
                           : 'bg-emerald-700 hover:bg-emerald-800 text-white'

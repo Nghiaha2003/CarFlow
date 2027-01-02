@@ -102,7 +102,7 @@ export default function ReportsAuditPage() {
         <button
           type="button"
           onClick={() => loadAudit()}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cf-btn-press"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>{lang === 'vi' ? 'Đối chiếu lại On-chain' : 'Re-verify On-Chain State'}</span>
@@ -202,7 +202,7 @@ export default function ReportsAuditPage() {
             type="button"
             disabled={!user || exporting}
             onClick={handleExportReport}
-            className="py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-40 text-white text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-2"
+            className="py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-40 text-white text-xs font-extrabold uppercase tracking-wider cf-btn-press flex items-center justify-center gap-2"
           >
             <Download className="w-4 h-4" />
             <span>
@@ -246,7 +246,7 @@ export default function ReportsAuditPage() {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {(auditData?.verifications || []).map((v) => (
-              <tr key={v.assetCode}>
+              <tr key={v.assetCode} className="cf-row-hover">
                 <td className="py-3.5 pr-4 font-extrabold text-slate-900">{v.assetCode}</td>
                 <td className="py-3.5 pr-4 font-mono text-[11px] text-slate-600">
                   {v.offchainVin} / <span className="text-teal-700">{v.onchainVin || '...'}</span>
@@ -293,7 +293,7 @@ export default function ReportsAuditPage() {
             {(auditData?.auditLogs || []).slice(0, 12).map((log) => (
               <div
                 key={log.id}
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 cf-card-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
               >
                 <div className="min-w-0">
                   <span className="font-extrabold text-navy-900 mr-2">{log.action}</span>

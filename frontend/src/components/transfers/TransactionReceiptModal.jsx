@@ -58,14 +58,14 @@ export default function TransactionReceiptModal({ tx, lang, txTypeMeta, onClose 
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 cf-backdrop-in"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="tx-receipt-title"
-        className="bg-white rounded-3xl border border-slate-200 max-w-xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
+        className="bg-white rounded-3xl border border-slate-200 max-w-xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto cf-modal-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -90,7 +90,7 @@ export default function TransactionReceiptModal({ tx, lang, txTypeMeta, onClose 
             type="button"
             aria-label={vi ? 'Đóng biên lai' : 'Close receipt'}
             onClick={onClose}
-            className="min-w-[38px] min-h-[38px] rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition"
+            className="min-w-[38px] min-h-[38px] rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 cf-btn-press"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -240,7 +240,7 @@ export default function TransactionReceiptModal({ tx, lang, txTypeMeta, onClose 
                     type="button"
                     aria-label={vi ? `Sao chép ${row.label}` : `Copy ${row.label}`}
                     onClick={() => copyValue(row.key, row.value)}
-                    className="min-w-[36px] min-h-[36px] rounded-xl bg-white border border-slate-200 hover:border-teal-600 text-slate-700 flex items-center justify-center shrink-0 transition"
+                    className="min-w-[36px] min-h-[36px] rounded-xl bg-white border border-slate-200 hover:border-teal-600 text-slate-700 flex items-center justify-center shrink-0 cf-btn-press"
                   >
                     {copiedKey === row.key ? (
                       <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" />
@@ -257,7 +257,7 @@ export default function TransactionReceiptModal({ tx, lang, txTypeMeta, onClose 
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[42px] px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold uppercase tracking-wider transition"
+            className="min-h-[42px] px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold uppercase tracking-wider cf-btn-press"
           >
             {vi ? 'Đóng' : 'Close'}
           </button>

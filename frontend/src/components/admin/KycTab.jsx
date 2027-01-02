@@ -25,7 +25,7 @@ export default function KycTab({ lang, users, busyId, onVerifyKyc }) {
         </thead>
         <tbody className="divide-y divide-slate-100">
           {users.map((u) => (
-            <tr key={u.id}>
+            <tr key={u.id} className="cf-row-hover">
               <td className="py-3.5 pr-4">
                 <div className="font-bold text-slate-900">{u.fullName}</div>
                 <div className="text-slate-600">{u.email}</div>
@@ -57,7 +57,7 @@ export default function KycTab({ lang, users, busyId, onVerifyKyc }) {
                     type="button"
                     disabled={!u.walletAddress || busyId === u.id}
                     onClick={() => onVerifyKyc(u, true)}
-                    className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white font-bold transition"
+                    className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white font-bold cf-btn-press"
                   >
                     {busyId === u.id
                       ? '...'
@@ -71,7 +71,7 @@ export default function KycTab({ lang, users, busyId, onVerifyKyc }) {
                       type="button"
                       disabled={busyId === u.id}
                       onClick={() => onVerifyKyc(u, false)}
-                      className="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 font-bold transition"
+                      className="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 font-bold cf-btn-press"
                     >
                       {lang === 'vi' ? 'Thu hồi KYC' : 'Revoke KYC'}
                     </button>

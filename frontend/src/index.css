@@ -16,3 +16,120 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+@keyframes cf-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cf-tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cf-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cf-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cf-drawer-left {
+  from {
+    opacity: 0.7;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cf-drawer-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer components {
+  .cf-page-in {
+    animation: cf-page-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .cf-tab-in {
+    animation: cf-tab-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .cf-modal-in {
+    animation: cf-modal-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .cf-backdrop-in {
+    animation: cf-backdrop-in 150ms ease-out both;
+  }
+
+  .cf-drawer-left {
+    animation: cf-drawer-left 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .cf-drawer-down {
+    animation: cf-drawer-down 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .cf-card-interactive {
+    @apply transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-teal-500/40 active:translate-y-0;
+  }
+
+  .cf-card-subtle {
+    @apply transition-colors duration-150 ease-out hover:border-slate-300;
+  }
+
+  .cf-btn-press {
+    @apply transition-all duration-150 ease-out active:scale-[0.98];
+  }
+
+  .cf-row-hover {
+    @apply transition-colors duration-150 ease-out hover:bg-teal-50/40;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

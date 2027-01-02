@@ -250,7 +250,7 @@ export default function AdminStudioPage() {
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl text-xs font-extrabold tracking-wider uppercase transition ${
+              className={`inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl text-xs font-extrabold tracking-wider uppercase transition-all duration-200 cf-btn-press ${
                 active ? 'bg-navy-900 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
@@ -281,53 +281,57 @@ export default function AdminStudioPage() {
 
       {loading ? (
         <div className="h-80 rounded-3xl bg-white border border-slate-200 animate-pulse" />
-      ) : tab === 'onboarding' ? (
-        <OnboardingTab
-          lang={lang}
-          pendingAssets={pendingAssets}
-          rejectedAssets={rejectedAssets}
-          tokenizedAssets={tokenizedAssets}
-          coreContracts={overview?.coreContracts}
-          busyId={busyId}
-          onApprove={handleApproveTokenization}
-        />
-      ) : tab === 'maintenance' ? (
-        <MaintenanceTab
-          lang={lang}
-          allAssets={overview?.assets || []}
-          tokenizedAssets={tokenizedAssets}
-          operators={operators}
-          assignments={overview?.assignments || []}
-          busyId={busyId}
-          maintAssetId={maintAssetId}
-          setMaintAssetId={setMaintAssetId}
-          garageName={garageName}
-          setGarageName={setGarageName}
-          invoiceCid={invoiceCid}
-          setInvoiceCid={setInvoiceCid}
-          assignAssetId={assignAssetId}
-          setAssignAssetId={setAssignAssetId}
-          assignOperatorId={assignOperatorId}
-          setAssignOperatorId={setAssignOperatorId}
-          onProveMaintenance={handleProveMaintenance}
-          onAssignOperator={handleAssignOperator}
-        />
-      ) : tab === 'kyc' ? (
-        <KycTab
-          lang={lang}
-          users={overview?.users || []}
-          busyId={busyId}
-          onVerifyKyc={handleVerifyKyc}
-        />
       ) : (
-        <UsersTab
-          lang={lang}
-          users={users}
-          usersLoading={usersLoading}
-          currentUserId={user.id}
-          busyId={busyId}
-          onToggleStatus={handleToggleUserStatus}
-        />
+        <div key={tab} className="cf-tab-in">
+          {tab === 'onboarding' ? (
+            <OnboardingTab
+              lang={lang}
+              pendingAssets={pendingAssets}
+              rejectedAssets={rejectedAssets}
+              tokenizedAssets={tokenizedAssets}
+              coreContracts={overview?.coreContracts}
+              busyId={busyId}
+              onApprove={handleApproveTokenization}
+            />
+          ) : tab === 'maintenance' ? (
+            <MaintenanceTab
+              lang={lang}
+              allAssets={overview?.assets || []}
+              tokenizedAssets={tokenizedAssets}
+              operators={operators}
+              assignments={overview?.assignments || []}
+              busyId={busyId}
+              maintAssetId={maintAssetId}
+              setMaintAssetId={setMaintAssetId}
+              garageName={garageName}
+              setGarageName={setGarageName}
+              invoiceCid={invoiceCid}
+              setInvoiceCid={setInvoiceCid}
+              assignAssetId={assignAssetId}
+              setAssignAssetId={setAssignAssetId}
+              assignOperatorId={assignOperatorId}
+              setAssignOperatorId={setAssignOperatorId}
+              onProveMaintenance={handleProveMaintenance}
+              onAssignOperator={handleAssignOperator}
+            />
+          ) : tab === 'kyc' ? (
+            <KycTab
+              lang={lang}
+              users={overview?.users || []}
+              busyId={busyId}
+              onVerifyKyc={handleVerifyKyc}
+            />
+          ) : (
+            <UsersTab
+              lang={lang}
+              users={users}
+              usersLoading={usersLoading}
+              currentUserId={user.id}
+              busyId={busyId}
+              onToggleStatus={handleToggleUserStatus}
+            />
+          )}
+        </div>
       )}
     </div>
   );

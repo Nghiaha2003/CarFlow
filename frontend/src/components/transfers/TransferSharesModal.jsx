@@ -102,14 +102,14 @@ export default function TransferSharesModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 cf-backdrop-in"
       onClick={() => !busy && onClose()}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="transfer-modal-title"
-        className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl space-y-5"
+        className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl space-y-5 cf-modal-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -368,7 +368,7 @@ export default function TransferSharesModal({
                   setStep('form');
                   setError('');
                 }}
-                className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition"
+                className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold cf-btn-press"
               >
                 {vi ? 'Quay lại' : 'Back'}
               </button>
@@ -376,7 +376,7 @@ export default function TransferSharesModal({
                 type="button"
                 disabled={busy}
                 onClick={handleConfirmTransfer}
-                className="min-h-[42px] px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-extrabold uppercase tracking-wider transition inline-flex items-center gap-1.5"
+                className="min-h-[42px] px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-extrabold uppercase tracking-wider cf-btn-press inline-flex items-center gap-1.5"
               >
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                 <span>

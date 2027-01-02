@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, HelpCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import PublicPageShell from '../components/PublicPageShell';
 
 const COPY = {
   vi: {
@@ -134,202 +133,200 @@ export default function ContactPage() {
   };
 
   return (
-    <PublicPageShell>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-14">
-        <header className="max-w-3xl space-y-3">
-          <span className="inline-block text-xs font-bold uppercase tracking-wider text-teal-300 bg-teal-400/10 border border-teal-400/20 px-3 py-1 rounded-full">
-            {c.badge}
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-100">
-            {c.title}
-          </h1>
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">{c.subtitle}</p>
-        </header>
+    <div className="max-w-6xl mx-auto space-y-8">
+      <header className="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-3">
+        <span className="inline-block text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full">
+          {c.badge}
+        </span>
+        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 max-w-3xl">
+          {c.title}
+        </h1>
+        <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">{c.subtitle}</p>
+      </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Contact Info Cards */}
-          <section className="lg:col-span-5 rounded-3xl bg-white/5 border border-white/10 p-6 sm:p-7 space-y-5">
-            <h2 className="text-lg font-extrabold text-slate-100">{c.infoTitle}</h2>
-            <div className="space-y-4 text-sm">
-              <div className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-teal-400 shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    {c.addressLabel}
-                  </div>
-                  <div className="text-slate-200 mt-0.5">{c.addressValue}</div>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Phone className="w-5 h-5 text-teal-400 shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    {c.hotlineLabel}
-                  </div>
-                  <a href="tel:19006868" className="text-teal-300 font-bold hover:underline tabular-nums">
-                    {c.hotlineValue}
-                  </a>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Mail className="w-5 h-5 text-teal-400 shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    {c.emailLabel}
-                  </div>
-                  <div className="text-slate-200 mt-0.5">{c.emailValue}</div>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Clock className="w-5 h-5 text-teal-400 shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    {c.hoursLabel}
-                  </div>
-                  <div className="text-slate-200 mt-0.5">{c.hoursValue}</div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Inquiry Form */}
-          <form
-            onSubmit={handleSubmit}
-            className="lg:col-span-7 rounded-3xl bg-white/5 border border-white/10 p-6 sm:p-7 space-y-4"
-          >
-            <h2 className="text-lg font-extrabold text-slate-100">{c.formTitle}</h2>
-
-            {submitted && (
-              <div
-                role="status"
-                className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs sm:text-sm font-semibold flex items-start gap-2.5"
-              >
-                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{c.successMsg}</span>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Contact Info Cards */}
+        <section className="lg:col-span-5 rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-7 shadow-sm space-y-5">
+          <h2 className="text-lg font-extrabold text-slate-900">{c.infoTitle}</h2>
+          <div className="space-y-4 text-sm">
+            <div className="flex items-start gap-3">
+              <MapPin className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <label
-                  htmlFor="contact-name"
-                  className="block text-xs font-bold text-slate-300 mb-1.5"
-                >
-                  {c.nameLabel}
-                </label>
-                <input
-                  id="contact-name"
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => {
-                    setFullName(e.target.value);
-                    setSubmitted(false);
-                  }}
-                  placeholder={c.namePlaceholder}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-teal-400"
-                />
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  {c.addressLabel}
+                </div>
+                <div className="text-slate-800 mt-0.5">{c.addressValue}</div>
               </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Phone className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <label
-                  htmlFor="contact-email"
-                  className="block text-xs font-bold text-slate-300 mb-1.5"
-                >
-                  {c.emailInputLabel}
-                </label>
-                <input
-                  id="contact-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    setSubmitted(false);
-                  }}
-                  placeholder={c.emailPlaceholder}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-teal-400"
-                />
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  {c.hotlineLabel}
+                </div>
+                <a href="tel:19006868" className="text-teal-700 font-bold hover:underline tabular-nums">
+                  {c.hotlineValue}
+                </a>
               </div>
             </div>
-
-            <div>
-              <label
-                htmlFor="contact-topic"
-                className="block text-xs font-bold text-slate-300 mb-1.5"
-              >
-                {c.topicLabel}
-              </label>
-              <select
-                id="contact-topic"
-                value={topic}
-                onChange={(e) => setTopic(Number(e.target.value))}
-                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-slate-100 focus:outline-none focus:border-teal-400"
-              >
-                {c.topics.map((t, idx) => (
-                  <option key={t} value={idx}>
-                    {t}
-                  </option>
-                ))}
-              </select>
+            <div className="flex items-start gap-3">
+              <Mail className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  {c.emailLabel}
+                </div>
+                <div className="text-slate-800 mt-0.5">{c.emailValue}</div>
+              </div>
             </div>
-
-            <div>
-              <label
-                htmlFor="contact-message"
-                className="block text-xs font-bold text-slate-300 mb-1.5"
-              >
-                {c.messageLabel}
-              </label>
-              <textarea
-                id="contact-message"
-                rows={4}
-                required
-                value={message}
-                onChange={(e) => {
-                  setMessage(e.target.value);
-                  setSubmitted(false);
-                }}
-                placeholder={c.messagePlaceholder}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-teal-400"
-              />
+            <div className="flex items-start gap-3">
+              <Clock className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  {c.hoursLabel}
+                </div>
+                <div className="text-slate-800 mt-0.5">{c.hoursValue}</div>
+              </div>
             </div>
-
-            <button
-              type="submit"
-              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-navy-950 text-xs sm:text-sm font-extrabold uppercase tracking-wider transition"
-            >
-              <Send className="w-4 h-4" aria-hidden="true" />
-              <span>{c.submitBtn}</span>
-            </button>
-          </form>
-        </div>
-
-        {/* Native accessible FAQ accordion */}
-        <section className="space-y-4">
-          <h2 className="text-xl font-extrabold text-slate-100 flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-teal-400" aria-hidden="true" />
-            <span>{c.faqTitle}</span>
-          </h2>
-          <div className="space-y-3">
-            {c.faqs.map((item) => (
-              <details
-                key={item.q}
-                className="group rounded-2xl bg-white/5 border border-white/10 p-5"
-              >
-                <summary className="cursor-pointer list-none font-bold text-sm sm:text-base text-slate-100 flex items-center justify-between gap-3">
-                  <span>{item.q}</span>
-                  <span className="text-teal-400 text-lg font-bold group-open:rotate-45 transition-transform">
-                    +
-                  </span>
-                </summary>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mt-3 pt-3 border-t border-white/10">
-                  {item.a}
-                </p>
-              </details>
-            ))}
           </div>
         </section>
+
+        {/* Inquiry Form */}
+        <form
+          onSubmit={handleSubmit}
+          className="lg:col-span-7 rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-7 shadow-sm space-y-4"
+        >
+          <h2 className="text-lg font-extrabold text-slate-900">{c.formTitle}</h2>
+
+          {submitted && (
+            <div
+              role="status"
+              className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-start gap-2.5"
+            >
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{c.successMsg}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor="contact-name"
+                className="block text-xs font-bold text-slate-700 mb-1.5"
+              >
+                {c.nameLabel}
+              </label>
+              <input
+                id="contact-name"
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => {
+                  setFullName(e.target.value);
+                  setSubmitted(false);
+                }}
+                placeholder={c.namePlaceholder}
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder:text-slate-500 transition-colors duration-150 focus:outline-none focus:bg-white focus:border-teal-600"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="contact-email"
+                className="block text-xs font-bold text-slate-700 mb-1.5"
+              >
+                {c.emailInputLabel}
+              </label>
+              <input
+                id="contact-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setSubmitted(false);
+                }}
+                placeholder={c.emailPlaceholder}
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder:text-slate-500 transition-colors duration-150 focus:outline-none focus:bg-white focus:border-teal-600"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="contact-topic"
+              className="block text-xs font-bold text-slate-700 mb-1.5"
+            >
+              {c.topicLabel}
+            </label>
+            <select
+              id="contact-topic"
+              value={topic}
+              onChange={(e) => setTopic(Number(e.target.value))}
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 transition-colors duration-150 focus:outline-none focus:bg-white focus:border-teal-600"
+            >
+              {c.topics.map((t, idx) => (
+                <option key={t} value={idx}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="contact-message"
+              className="block text-xs font-bold text-slate-700 mb-1.5"
+            >
+              {c.messageLabel}
+            </label>
+            <textarea
+              id="contact-message"
+              rows={4}
+              required
+              value={message}
+              onChange={(e) => {
+                setMessage(e.target.value);
+                setSubmitted(false);
+              }}
+              placeholder={c.messagePlaceholder}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder:text-slate-500 transition-colors duration-150 focus:outline-none focus:bg-white focus:border-teal-600"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-sm cf-btn-press"
+          >
+            <Send className="w-4 h-4" aria-hidden="true" />
+            <span>{c.submitBtn}</span>
+          </button>
+        </form>
       </div>
-    </PublicPageShell>
+
+      {/* Native accessible FAQ accordion */}
+      <section className="space-y-4">
+        <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+          <HelpCircle className="w-5 h-5 text-teal-700" aria-hidden="true" />
+          <span>{c.faqTitle}</span>
+        </h2>
+        <div className="space-y-3">
+          {c.faqs.map((item) => (
+            <details
+              key={item.q}
+              className="group rounded-2xl bg-white border border-slate-200/90 p-5 shadow-sm cf-card-subtle"
+            >
+              <summary className="cursor-pointer list-none font-bold text-sm sm:text-base text-slate-900 flex items-center justify-between gap-3">
+                <span>{item.q}</span>
+                <span className="text-teal-700 text-lg font-bold group-open:rotate-45 transition-transform">
+                  +
+                </span>
+              </summary>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mt-3 pt-3 border-t border-slate-200/80">
+                {item.a}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }

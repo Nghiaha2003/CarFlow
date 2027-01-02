@@ -135,44 +135,46 @@ export default function LandingPage() {
   return (
     <PublicPageShell>
       {/* Hero */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 pb-14 text-center">
-        <span className="inline-block text-xs font-bold uppercase tracking-wider text-teal-300 bg-teal-400/10 border border-teal-400/20 px-3 py-1 rounded-full">
-          {vi ? 'Nền tảng Token hóa Tài sản Thực (RWA)' : 'Real-World Asset Tokenization'}
-        </span>
-        <h1 className="text-4xl sm:text-5xl font-black tracking-tight mt-6 leading-tight">
-          {vi ? 'Sở hữu một phần xe ô tô' : 'Own a fraction of real vehicles'}
-          <br />
-          <span className="text-teal-400">{vi ? 'qua công nghệ Blockchain' : 'through Blockchain'}</span>
-        </h1>
-        <p className="text-slate-300 text-base sm:text-lg mt-5 max-w-2xl mx-auto">
-          {vi
-            ? 'CarFlow số hóa xe kinh doanh vận tải thành tài sản đầu tư minh bạch: đăng ký, kiểm duyệt, gọi vốn cộng đồng và chia lợi tức từ dòng tiền khai thác thực tế.'
-            : 'CarFlow digitizes commercial vehicles into transparent investable assets — onboarding, verification, community funding, and yield from real operating cash flow.'}
-        </p>
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <Link
-            to={appEntry}
-            className="min-h-[44px] inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-navy-950 text-sm font-extrabold transition"
-          >
-            {vi ? 'Bắt đầu ngay' : 'Get Started'}
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </Link>
-          <Link
-            to="/marketplace"
-            className="min-h-[44px] inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-bold text-slate-100 transition"
-          >
-            {vi ? 'Khám phá Sàn giao dịch' : 'Explore Marketplace'}
-          </Link>
-        </div>
-      </section>
+      <div className="bg-gradient-to-b from-white via-white to-slate-100/80 border-b border-slate-200/80">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 sm:pt-18 pb-14 text-center">
+          <span className="inline-block text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 border border-teal-200 px-3.5 py-1.5 rounded-full">
+            {vi ? 'Nền tảng Token hóa Tài sản Thực (RWA)' : 'Real-World Asset Tokenization'}
+          </span>
+          <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-slate-900 mt-6 leading-tight">
+            {vi ? 'Sở hữu một phần xe ô tô' : 'Own a fraction of real vehicles'}
+            <br />
+            <span className="text-teal-700">{vi ? 'qua công nghệ Blockchain' : 'through Blockchain'}</span>
+          </h1>
+          <p className="text-slate-600 text-base sm:text-lg mt-5 max-w-2xl mx-auto leading-relaxed">
+            {vi
+              ? 'CarFlow số hóa xe kinh doanh vận tải thành tài sản đầu tư minh bạch: đăng ký, kiểm duyệt, gọi vốn cộng đồng và chia lợi tức từ dòng tiền khai thác thực tế.'
+              : 'CarFlow digitizes commercial vehicles into transparent investable assets — onboarding, verification, community funding, and yield from real operating cash flow.'}
+          </p>
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              to={appEntry}
+              className="group min-h-[44px] inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-extrabold shadow-sm cf-btn-press"
+            >
+              {vi ? 'Bắt đầu ngay' : 'Get Started'}
+              <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/marketplace"
+              className="min-h-[44px] inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 hover:border-navy-900/30 text-sm font-bold text-slate-800 shadow-sm cf-btn-press"
+            >
+              {vi ? 'Khám phá Sàn giao dịch' : 'Explore Marketplace'}
+            </Link>
+          </div>
+        </section>
+      </div>
 
       {/* L1: 4-Step User Experience Journey */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-16">
         <div className="text-center mb-8">
-          <h2 className="text-sm font-bold uppercase tracking-widest text-teal-300">
+          <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-teal-800">
             {vi ? 'Trải nghiệm đơn giản trong 4 bước' : 'How It Works in 4 Steps'}
           </h2>
-          <p className="text-sm text-slate-300 mt-2 max-w-xl mx-auto">
+          <p className="text-sm text-slate-600 mt-2 max-w-xl mx-auto">
             {vi
               ? 'Từ lúc xem hồ sơ một chiếc xe đến khi nhận lợi tức đầu tiên về ví.'
               : 'From verifying a vehicle dossier to claiming your first dividend payout.'}
@@ -185,19 +187,19 @@ export default function LandingPage() {
             return (
               <div
                 key={item.step}
-                className="rounded-2xl bg-white/5 border border-white/10 p-6 flex flex-col gap-4"
+                className="rounded-2xl bg-white border border-slate-200/90 p-6 shadow-sm cf-card-subtle flex flex-col gap-4"
               >
                 <div className="flex items-center justify-between">
-                  <div className="w-11 h-11 rounded-xl bg-teal-400/10 border border-teal-400/20 flex items-center justify-center">
-                    <Icon className="w-5 h-5 text-teal-400" aria-hidden="true" />
+                  <div className="w-11 h-11 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center">
+                    <Icon className="w-5 h-5 text-teal-700" aria-hidden="true" />
                   </div>
-                  <span className="font-mono text-xs font-extrabold px-2.5 py-1 rounded-full bg-white/10 text-teal-300">
+                  <span className="font-mono text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-navy-900 border border-slate-200">
                     {item.step}
                   </span>
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-slate-100 text-base">{text.title}</h3>
-                  <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">{text.desc}</p>
+                  <h3 className="font-extrabold text-slate-900 text-base">{text.title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">{text.desc}</p>
                 </div>
               </div>
             );
@@ -208,7 +210,7 @@ export default function LandingPage() {
       {/* L4: Two Goal-Oriented Audience Cards */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
         <div className="text-center mb-8">
-          <h2 className="text-sm font-bold uppercase tracking-widest text-teal-300">
+          <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-teal-800">
             {vi ? 'Chọn hành trình phù hợp với bạn' : 'Choose Your Path'}
           </h2>
         </div>
@@ -219,10 +221,8 @@ export default function LandingPage() {
             return (
               <div
                 key={card.id}
-                className={`rounded-3xl border p-7 sm:p-8 flex flex-col justify-between gap-6 ${
-                  isPrimary
-                    ? 'bg-navy-900 border-teal-400/30 shadow-xl shadow-teal-950/30'
-                    : 'bg-white/5 border-white/10'
+                className={`rounded-3xl bg-white border p-7 sm:p-8 shadow-sm cf-card-interactive flex flex-col justify-between gap-6 ${
+                  isPrimary ? 'border-teal-200' : 'border-slate-200/90'
                 }`}
               >
                 <div className="space-y-4">
@@ -230,26 +230,33 @@ export default function LandingPage() {
                     <div
                       className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
                         isPrimary
-                          ? 'bg-teal-400/15 border border-teal-400/30'
-                          : 'bg-white/10 border border-white/15'
+                          ? 'bg-teal-50 border border-teal-200'
+                          : 'bg-slate-100 border border-slate-200'
                       }`}
                     >
-                      <Icon className="w-5 h-5 text-teal-400" aria-hidden="true" />
+                      <Icon
+                        className={`w-5 h-5 ${isPrimary ? 'text-teal-700' : 'text-navy-900'}`}
+                        aria-hidden="true"
+                      />
                     </div>
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-teal-300">
+                    <span
+                      className={`text-xs font-extrabold uppercase tracking-wider ${
+                        isPrimary ? 'text-teal-800' : 'text-navy-900'
+                      }`}
+                    >
                       {card.eyebrow}
                     </span>
                   </div>
 
-                  <h3 className="text-xl sm:text-2xl font-extrabold text-slate-100 leading-snug">
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
                     {card.title}
                   </h3>
 
-                  <ul className="space-y-2.5 text-sm text-slate-300">
+                  <ul className="space-y-2.5 text-sm text-slate-700">
                     {card.points.map((pt) => (
                       <li key={pt} className="flex items-start gap-2.5">
                         <CheckCircle2
-                          className="w-4 h-4 text-teal-400 shrink-0 mt-0.5"
+                          className="w-4 h-4 text-teal-700 shrink-0 mt-0.5"
                           aria-hidden="true"
                         />
                         <span>{pt}</span>
@@ -261,14 +268,14 @@ export default function LandingPage() {
                 <div>
                   <Link
                     to={isPrimary ? '/marketplace' : ownerEntry}
-                    className={`min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-extrabold transition ${
+                    className={`group min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-extrabold shadow-sm cf-btn-press ${
                       isPrimary
-                        ? 'bg-teal-400 hover:bg-teal-300 text-navy-950'
-                        : 'bg-white/10 hover:bg-white/15 border border-white/15 text-white'
+                        ? 'bg-teal-700 hover:bg-teal-800 text-white'
+                        : 'bg-navy-900 hover:bg-navy-800 text-white'
                     }`}
                   >
                     <span>{card.cta}</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
